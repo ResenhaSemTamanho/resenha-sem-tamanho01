@@ -42,44 +42,46 @@ A solução é composta por uma infraestrutura de monitoramento e cronometragem 
 
 ---
 
-## 3. Arquitetura geral
+3. Arquitetura geral
 
 Diagrama simplificado da comunicação do sistema da pista:
 
-
- [ Celular 1 - IP: xxx ] (Checkpoint 1 / Largada)
+text
+ [ Sensor de proximidade 1 ] + [ Câmera/Celular 1 - IP: xxx ] (Checkpoint 1 / Largada)
                  |
-                 v (Fluxo HTTP / RTSP / Evento)
- [ Celular 2 - IP: xxx ] (Checkpoint 2)  ---> [ Rede Wi-Fi Local ] ---> [ Raspberry Pi 3 Model ]
-                 ^                                                                  (Hospeda o Node-RED)
-                 | (Fluxo HTTP / RTSP / Evento)                                              |
- [ Celular 3 - IP: xxx  ] (Checkpoint 3 / Chegada)                                           |
-                                                                                             v
-                                                                                    [ Sistema da Organização ]
-                                                                                  (Painel / Telemetria MQTT/UDP)
+                 v (Sinal do sensor / Fluxo HTTP / RTSP)
+ [ Sensor de proximidade 2 ] + [ Câmera/Celular 2 - IP: xxx ] (Checkpoint 2)  ---> [ Rede Wi-Fi Local ] ---> [ Raspberry Pi 3 Model ]
+                 ^                                                                                         (Hospeda o Node-RED + Dashboard)
+                 | (Sinal do sensor / Fluxo HTTP / RTSP)                                                              |
+ [ Sensor de proximidade 3 ] + [ Câmera/Celular 3 - IP: xxx ] (Checkpoint 3 / Chegada)                                |
+                                                                                                                      v
+                                                                                                         [ Sistema da Organização ]
+                                                                                                       (Painel / Telemetria MQTT/UDP)
 
-                                                                                  
-Subsistemas Infraestrutura Física: Estrutura da pista, marcações do circuito e suporte fixo para os 3 celulares.Hardware Central:
-Raspberry Pi 3 Model atuando como nó central de processamento e comunicação.Câmeras / Checkpoints: 3 celulares operando com aplicativos
-de câmera IP ou sensores ópticos IP dedicados.Software (Node-RED): Fluxos responsáveis pela recepção dos dados dos celulares, validação
-dos checkpoints e temporização.Rede Local: Roteador Wi-Fi garantindo atribuição de IPs estáticos e baixa latência na comunicação.
+Subsistemas
 
+Infraestrutura Física: estrutura da pista, marcações do circuito e suporte fixo para os 3 celulares e para os sensores.
+Hardware Central: Raspberry Pi 3 Model atuando como nó central de processamento e comunicação.
+Sensores / Câmeras / Checkpoints: sensores de proximidade para detectar a passagem e 3 celulares operando com aplicativos de câmera IP.
+Software (Node-RED): fluxos responsáveis pela recepção dos dados dos sensores e celulares, validação dos checkpoints, temporização e dashboard.
+Rede Local: roteador Wi-Fi garantindo atribuição de IPs estáticos e baixa latência na comunicação.
 ---
 
-## 4. Estado atual do desenvolvimento
-Atualizar esta seção ao longo do projeto.Concluído[ ] 
-Definição da arquitetura da pista e posicionamento dos 3 checkpoints[ ]
-Instalação do sistema operacional e do Node-RED na Raspberry Pi 3 Model[ ] 
-Configuração do roteador e atribuição deIPs estáticos para os 3 celulares[ ]
-Configuração do app de transmissão/câmera nos celulares[ ]
-Criação do fluxo básico de recepção de eventos no Node-RED[ ]
-Teste de detecção de passagem do carro em bancada[ ]
-Montagem da estrutura da pista e fixação dos suportes de celular[ ] 
-Integração final do sistema com a organização (MQTT / UDP)Em desenvolvimentoDescrever as atividades em andamento.
+4. Estado atual do desenvolvimento
 
-Pendências principais:
-Descrever os principais pontos ainda não resolvidos (ex.: calibração de luz da câmera, latência na comunicação IP).
+Atualizar esta seção ao longo do projeto.
 
+Concluído
+[x] Definição da arquitetura da pista e posicionamento dos 3 checkpoints
+[x] Instalação do sistema operacional e do Node-RED na Raspberry Pi 3 Model
+[x] Teste de fluxo Node-RED com dados simulados (números aleatórios a cada 5 segundos)
+[x] Configuração do dashboard com os sensores
+[x ] Configuração do roteador e atribuição de IPs estáticos para os 3 celulares
+[ x] Configuração do app de transmissão/câmera nos celulares
+[ x] Criação do fluxo básico de recepção de eventos no Node-RED
+[ x] Teste de detecção de passagem do carro em bancada
+[ ] Montagem da estrutura da pista e fixação dos suportes de celular e sensores
+[ ] Integração final do sistema com a organização (MQTT / UDP)
 ---
 
 ## 5. Planejamento 
@@ -103,23 +105,41 @@ Registros de testes de passagem: ____________________
 
 ---
 
-## 7. Materiais e componentes (Item/Quantidade/Origem/Situação Raspberry Pi 3 Model1Equipe)
-Organização disponível cartão MicroSD (Node-RED instalado)1EquipeDisponívelCelulares com câmera3EquipeDisponívelRoteador Wi-Fi (para rede de IPs únicos)1EquipeDisponívelSuportes/Tripés para
-celular na pista3EquipeEm montagemEstrutura física da pista1Equipe / OrganizaçãoEm construçãoFonte de alimentação Raspberry Pi1EquipeDisponível
-
+7. Materiais e componentes
+Item	Quantidade	Origem	Situação
+Raspberry Pi 3 Model	1	Equipe	Disponível
+Cartão MicroSD (Node-RED instalado)	1	Equipe	Disponível
+Celulares com câmera	3	Equipe	Disponível
+Sensores de proximidade	A definir	Equipe	Aguardando entrega
+Roteador Wi-Fi (para rede de IPs únicos)	1	Equipe	Disponível
+Suportes/Tripés para celular na pista	3	Equipe	Em montagem
+Estrutura física da pista	1	Equipe / Organização	Em construção
+Fonte de alimentação Raspberry Pi	1	Equipe	Disponível
 ---
 
-## 8. Comunicação do sistema
-Envio de Checkpoint (Celular / Node-RED -> Sistema)Quando o carrinho passa por uma das 3 câmeras, a Raspberry Pi 3 (via Node-RED) processa a detecção e envia
-uma notificação do checkpoint.Protocolo: UDP Unicast ou MQTT (conforme exigência do sistema da organização)Porta: 5000 (UDP) / 1883 (MQTT)Formato: JSON em UTF-8Formato
-do evento de passagem no checkpoint enviado pelo Node-RED:JSON{
- 
+8. Comunicação do sistema
+Envio de Checkpoint (Sensor / Node-RED -> Sistema)
+
+Quando o carrinho passa por um dos 3 checkpoints, o sensor de proximidade aciona a detecção e a Raspberry Pi 3 (via Node-RED) envia uma notificação do checkpoint.
+
+Protocolo: UDP Unicast ou MQTT (conforme exigência do sistema da organização)
+Porta: 5000 (UDP) / 1883 (MQTT)
+Formato: JSON em UTF-8
+
+Formato do evento de passagem no checkpoint enviado pelo Node-RED:
+
+json
+{
   "equipe": "Equipe XX",
   "checkpoint_id": 1,
   "camera_ip": "192.168.1.101",
   "timestamp_ms": 1726588800000,
   "status": "carro_detectado"
 }
+Telemetria e Tempos da Pista
+Protocolo: MQTT 3.1.1 sobre TCP
+Porta: 1883
+Tópico previsto: pista/<equipe>/checkpoints
 
 Telemetria e Tempos da PistaProtocolo: MQTT 3.1.1 sobre TCPPorta: 1883Tópico previsto: pista/<equipe>/checkpoints9. Testes realizadosRegistrar os testes relevantes do
 projeto. Para registros mais detalhados, utilizar docs/testes/.DataTesteResultadoPróxima ação//2026Teste de ping e latência dos 3 celulares na redeSucessoConfigurar
@@ -127,12 +147,25 @@ streams no Node-RED//2026Teste de fluxo Node-RED na Raspberry Pi 3SucessoIntegra
 não se encaixem nas demais seções (ex.: condições de iluminação necessárias para a câmera dos celulares, ajustes de sensibilidade da detecção).
 ---
 
-### Principal alteração realizada:
-1. **Foco trocado de "Veículo" para "Pista e Sistema de Checkpoints"**: Todas as seções (objetivo, áreas dos integrantes, componentes, diagramas e estado do desenvolvimento)
-2.  agora refletem a criação do circuito e o monitoramento via **3 câmeras IP em celulares + Raspberry Pi 3 rodando Node-RED**.
 
+9. Testes realizados
 
+Registrar os testes relevantes do projeto. Para registros mais detalhados, utilizar docs/testes/.
 
+Data	Teste	Resultado	Próxima ação
+//2026	Teste de ping e latência dos 3 celulares na rede	Sucesso	Configurar streams no Node-RED
+//2026	Teste de fluxo Node-RED na Raspberry Pi 3	Sucesso	Integrar gatilho visual de passagem
+Semana 3	Valores aleatórios simulando o sensor a cada 5 segundos	Fluxo funcionou com dados simulados	Testar com sensor real
+Semana 3	Leitura com sensor provisório	Valor lido, mas instável com o carrinho	Estabilizar a leitura
 
+10. Observações
+
+Telemetria e Tempos da PistaProtocolo: MQTT 3.1.1 sobre TCPPorta: 1883Tópico previsto: pista/<equipe>/checkpoints9. Testes realizadosRegistrar os testes relevantes do
+projeto. Para registros mais detalhados, utilizar docs/testes/.DataTesteResultadoPróxima ação//2026Teste de ping e latência dos 3 celulares na redeSucessoConfigurar
+streams no Node-RED//2026Teste de fluxo Node-RED na Raspberry Pi 3SucessoIntegrar gatilho visual de passagem10. ObservaçõesRegistrar aqui informações importantes que
+não se encaixem nas demais seções (ex.: condições de iluminação necessárias para a câmera dos celulares, ajustes de sensibilidade da detecç
+
+Principal alteração realizada:
+Foco trocado de "Veículo" para "Pista e Sistema de Checkpoints": todas as seções (objetivo, áreas dos integrantes, componentes, diagramas e estado do desenvolvimento) agora refletem a criação do circuito e o monitoramento via sensores de proximidade + 3 câmeras IP em celulares + Raspberry Pi 3 rodando Node-RED.
 
 
