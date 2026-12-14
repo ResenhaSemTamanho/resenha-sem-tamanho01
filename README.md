@@ -1,4 +1,4 @@
-# 🏁 Projeto Integrador: Pista e Sistema de Checkpoints
+# Projeto Integrador: Pista e Sistema de Checkpoints
 
 ## Equipe: Resenha sem Tamanho
 
@@ -9,11 +9,12 @@
 
 | Integrante | Área principal | Responsabilidades |
 |---|---|---|
-| **Luiz Philipi** | Infraestrutura da Pista | Montagem física da pista, posicionamento e fixação das câmeras |
-| **Arthur Matos** | Hardware Central e Rede | Configuração da Raspberry Pi 3, roteamento e atribuição de IPs únicos |
-| **Any Raquel** | Hardware Central e Rede | Configuração da Raspberry Pi 3, roteamento e atribuição de IPs únicos |
-| **José Kadson** | Visão e Câmeras | Configuração dos 3 celulares, transmissão do vídeo e ajuste de ângulos |
-| **Cauã Mateus** | Software e Automação | Fluxo no Node-RED, lógica dos checkpoints, dashboard e comunicação MQTT |
+| **Luiz Philipi** | Dashboard e Transmissão | Dashboard no estilo F1, integração das câmeras na tela, áudio e captura no OBS |
+| **Cauã Mateus** | Software e Automação | Fluxo no Node-RED, lógica dos checkpoints e comunicação MQTT |
+| **José Kadson** | Visão, Câmeras e Pista | Configuração dos 3 celulares, transmissão do vídeo, ajuste de ângulos e montagem física da pista |
+| **Arthur Matos** | Hardware Central, Rede e Pista | Configuração da Raspberry Pi 3, roteamento, IPs únicos e montagem física da pista |
+| **Any Raquel** | Hardware Central, Rede e Pista | Configuração da Raspberry Pi 3, roteamento, IPs únicos e montagem física da pista |
+| **Ana Júlia** | Projeto e Documentação | Arquitetura do sistema, diagramas de rede, organização e relatórios |
 
 > As áreas acima indicam a responsabilidade principal de cada integrante, mas o trabalho foi compartilhado pela equipe.
 
