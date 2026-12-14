@@ -1,171 +1,246 @@
-# Projeto Integrador — Pista e Sistema de Checkpoints
+# 🏁 Projeto Integrador: Pista e Sistema de Checkpoints
 
-## Equipe:Resenha sem tamanho
+## Equipe: Resenha sem Tamanho
 
-**Nome da equipe:Resenha sem tamanho 
-**Turma:meca3v
-**Professor técnico:Felipe Lins
+- **Turma:** MECA3V
+- **Professor técnico:** Felipe Lins
 
 ### Integrantes e áreas de atuação
 
 | Integrante | Área principal | Responsabilidades |
 |---|---|---|
-|luis philip| Infraestrutura da Pista | Montagem física da pista, posicionamento e fixação das câmeras |
-| arthur matos e any raquel | Hardware Central e Rede | Configuração da Raspberry Pi 3 Model, roteamento e atribuição de IPs únicos |
-| ana julia | Projeto e Documentação | Arquitetura do sistema, diagramas de rede, organização e relatórios |
-| jose kadson| Visão e Câmeras | Configuração dos 3 celulares, transmissão do fluxo de vídeo/imagem e ajuste de ângulos |
-| cauã | Software e Automação | Desenvolvimento do fluxo no Node-RED, lógica dos checkpoints e comunicação |
+| **Luiz Philipi** | Infraestrutura da Pista | Montagem física da pista, posicionamento e fixação das câmeras |
+| **Arthur Matos** | Hardware Central e Rede | Configuração da Raspberry Pi 3, roteamento e atribuição de IPs únicos |
+| **Any Raquel** | Hardware Central e Rede | Configuração da Raspberry Pi 3, roteamento e atribuição de IPs únicos |
+| **José Kadson** | Visão e Câmeras | Configuração dos 3 celulares, transmissão do vídeo e ajuste de ângulos |
+| **Cauã Mateus** | Software e Automação | Fluxo no Node-RED, lógica dos checkpoints, dashboard e comunicação MQTT |
 
-> As áreas acima indicam a responsabilidade principal de cada integrante, mas o trabalho pode ser compartilhado entre a equipe.
+> As áreas acima indicam a responsabilidade principal de cada integrante, mas o trabalho foi compartilhado pela equipe.
 
 ---
 
 ## 1. Objetivo do projeto
 
-Desenvolver a infraestrutura física da pista e um **Sistema de Checkpoints** automático para monitorar a passagem dos carrinhos durante a competição. O sistema utiliza as
-câmeras de 3 celulares posicionados em pontos estratégicos da pista, cada um configurado com um IP único na rede local. A central do sistema é uma placa **Raspberry Pi 3
-Model** hospedando o **Node-RED**, responsável por processar os sinais/imagens dos celulares quando o carro passa por cada checkpoint e transmitir os eventos para o painel
-de controle e para a organização.
+Desenvolver a infraestrutura física da pista e um **Sistema de Checkpoints** automático para cronometrar os carrinhos durante a competição e **transmitir a prova ao vivo**, com uma tela no estilo das transmissões de **Fórmula 1**.
+
+O sistema usa **3 sensores de proximidade** (largada, pitstop e chegada) que enviam a passagem do carro por **MQTT**, e **3 celulares** como câmeras IP, cada um com um IP único na rede local. A central é uma **Raspberry Pi 3** com **Node-RED**, que cronometra a prova, troca as câmeras automaticamente e mostra tudo num dashboard capturado pelo **OBS**.
+
+![Dashboard com o carro no pitstop](docs/imagens/dashboard-pitstop.jpg)
 
 ---
 
 ## 2. Conceito da solução
 
-A solução é composta por uma infraestrutura de monitoramento e cronometragem da pista baseada em Internet das Coisas (IoT) e Visão Computacional/Sensoriamento IP:
-
-- **Placa Central:** Raspberry Pi 3 Model atuando como servidor local de automação e processamento;
-- **Software Central:** Node-RED instalado na Raspberry Pi para gerenciamento de eventos, integração dos fluxos e lógica dos checkpoints;
-- **Sensores de Passagem (Checkpoints):** 3 celulares com câmeras e endereços IP únicos (ex.: transmissões RTSP, servidores HTTP ou gatilhos visuais/WebRTC);
-- **Estrutura da Pista:** Pista física com 3 pontos fixos de medição (Start/Checkpoint 1, Checkpoint 2 e Finish/Checkpoint 3);
-- **Comunicação da Pista:** Rede Wi-Fi/IP local unificada permitindo a comunicação rápida entre os celulares, a Raspberry Pi 3 e a organização;
-- **Recursos de Automação:** Algoritmo/Fluxo no Node-RED para registrar o tempo exato de passagem do veículo por cada checkpoint.
+- **Placa central:** Raspberry Pi 3, servidor local de automação e processamento.
+- **Software central:** Node-RED, com toda a lógica da prova, o servidor da página do dashboard e a comunicação em tempo real (WebSocket).
+- **Broker MQTT:** Mosquitto, rodando na Raspberry Pi (porta 1883).
+- **Sensores de passagem (checkpoints):** ESP32 com sensor de distância a laser VL53L0X, publicando `DETECTADO` ou `NAO DETECTADO` por MQTT.
+- **Câmeras:** 3 celulares com o app **IP Webcam**, transmitindo vídeo (MJPEG) pela rede Wi-Fi.
+- **Estrutura da pista:** 3 pontos fixos de medição: **Checkpoint 1 (largada)**, **Checkpoint 2 (pitstop)** e **Checkpoint 3 (chegada)**.
+- **Volante:** outra Raspberry Pi publica o `car_id` do carro pilotado, e o dashboard identifica o carro sozinho.
+- **Transmissão:** dashboard em 1920×1080 no navegador, capturado pelo OBS, com música de fundo e som de motor nas trocas de câmera.
 
 ---
 
-3. Arquitetura geral
+## 3. Arquitetura geral
 
-Diagrama simplificado da comunicação do sistema da pista:
+```mermaid
+flowchart LR
+    subgraph Pista
+        S1[Checkpoint 1<br/>Largada]
+        S2[Checkpoint 2<br/>Pitstop]
+        S3[Checkpoint 3<br/>Chegada]
+    end
+    subgraph RPV[Raspberry do volante]
+        V[Volante<br/>dados_volante]
+    end
+    subgraph RPI[Raspberry Pi 3 - central]
+        M[(Mosquitto<br/>MQTT :1883)]
+        NR[Node-RED :1880]
+    end
+    CAM[3 celulares<br/>IP Webcam]
+    TELA[Dashboard F1<br/>navegador + OBS]
 
-text
- [ Sensor de proximidade 1 ] + [ Câmera/Celular 1 - IP: xxx ] (Checkpoint 1 / Largada)
-                 |
-                 v (Sinal do sensor / Fluxo HTTP / RTSP)
- [ Sensor de proximidade 2 ] + [ Câmera/Celular 2 - IP: xxx ] (Checkpoint 2)  ---> [ Rede Wi-Fi Local ] ---> [ Raspberry Pi 3 Model ]
-                 ^                                                                                         (Hospeda o Node-RED + Dashboard)
-                 | (Sinal do sensor / Fluxo HTTP / RTSP)                                                              |
- [ Sensor de proximidade 3 ] + [ Câmera/Celular 3 - IP: xxx ] (Checkpoint 3 / Chegada)                                |
-                                                                                                                      v
-                                                                                                         [ Sistema da Organização ]
-                                                                                                       (Painel / Telemetria MQTT/UDP)
+    S1 & S2 & S3 -- corrida/checkpoint/N --> M
+    M --> NR
+    V -- car_id --> NR
+    NR -- WebSocket /ws/prova --> TELA
+    CAM -- vídeo :8080/video --> TELA
+    NR -- corrida/resultado --> M
+```
 
-Subsistemas
+### Subsistemas
 
-Infraestrutura Física: estrutura da pista, marcações do circuito e suporte fixo para os 3 celulares e para os sensores.
-Hardware Central: Raspberry Pi 3 Model atuando como nó central de processamento e comunicação.
-Sensores / Câmeras / Checkpoints: sensores de proximidade para detectar a passagem e 3 celulares operando com aplicativos de câmera IP.
-Software (Node-RED): fluxos responsáveis pela recepção dos dados dos sensores e celulares, validação dos checkpoints, temporização e dashboard.
-Rede Local: roteador Wi-Fi garantindo atribuição de IPs estáticos e baixa latência na comunicação.
+| Subsistema | Descrição |
+|---|---|
+| **Infraestrutura física** | Estrutura da pista, marcações do circuito e suportes fixos para os 3 celulares e os sensores |
+| **Hardware central** | Raspberry Pi 3 como nó central de processamento e comunicação |
+| **Sensores e checkpoints** | ESP32 + VL53L0X detectando a passagem do carro e publicando por MQTT |
+| **Câmeras** | 3 celulares com IP fixo transmitindo vídeo pelo IP Webcam |
+| **Software (Node-RED)** | Recebe os sensores, valida os checkpoints, cronometra, monta a classificação e serve o dashboard |
+| **Rede local** | Roteador Wi-Fi com IPs fixos para a Raspberry, os sensores e os celulares |
+
+### Como a prova funciona
+
+| Checkpoint | Tópico MQTT | Mensagem | O que acontece |
+|---|---|---|---|
+| 1, largada | `corrida/checkpoint/1` | `DETECTADO` | Cronômetro começa e a tela vai para a câmera 1 |
+| 2, pitstop | `corrida/checkpoint/2` | `DETECTADO` | Carro entra no box: fecha o setor S1, conta o tempo de pit e vai para a câmera 2 |
+| 2, pitstop | `corrida/checkpoint/2` | `NAO DETECTADO` | Carro sai do box |
+| 3, chegada | `corrida/checkpoint/3` | `DETECTADO` | Tempo final, cartão de resultado e câmera 3 |
+
+Só um carro corre por vez. O pitstop é opcional: sem ele, o tempo vale, só não aparecem os setores.
+
 ---
 
-4. Estado atual do desenvolvimento
+## 4. Estado atual do desenvolvimento
 
-Atualizar esta seção ao longo do projeto.
+### Concluído
+- [x] Definição da arquitetura da pista e posicionamento dos 3 checkpoints
+- [x] Instalação do sistema operacional e do Node-RED na Raspberry Pi 3
+- [x] Teste de fluxo Node-RED com dados simulados
+- [x] Configuração do roteador e IPs fixos para os 3 celulares
+- [x] Configuração do app de câmera (IP Webcam) nos celulares
+- [x] Broker MQTT (Mosquitto) instalado na Raspberry Pi
+- [x] Recepção dos 3 sensores por MQTT no Node-RED (largada, pitstop e chegada)
+- [x] Cronômetro com tempo de pitstop e setores S1 e S2
+- [x] Dashboard no estilo F1: classificação, melhor tempo, delta, cartão de resultado
+- [x] Troca automática de câmera pelos checkpoints
+- [x] Identificação automática do carro pelo volante (`car_id`)
+- [x] Publicação do resultado em MQTT (`corrida/resultado`) para os outros grupos
+- [x] Música de fundo e som de motor nas trocas de câmera
 
-Concluído
-[x] Definição da arquitetura da pista e posicionamento dos 3 checkpoints
-[x] Instalação do sistema operacional e do Node-RED na Raspberry Pi 3 Model
-[x] Teste de fluxo Node-RED com dados simulados (números aleatórios a cada 5 segundos)
-[x] Configuração do dashboard com os sensores
-[x ] Configuração do roteador e atribuição de IPs estáticos para os 3 celulares
-[ x] Configuração do app de transmissão/câmera nos celulares
-[ x] Criação do fluxo básico de recepção de eventos no Node-RED
-[ x] Teste de detecção de passagem do carro em bancada
-[ ] Montagem da estrutura da pista e fixação dos suportes de celular e sensores
-[ ] Integração final do sistema com a organização (MQTT / UDP)
+### Em andamento
+- [ ] Montagem final da estrutura da pista e fixação dos suportes de celular e sensores
+
 ---
 
-## 5. Planejamento 
-Planejamento semanal da equipe está disponível em:PLANEJAMENTO.mdO registro semanal de atividades está disponível em:PROGRESSO.md
+## 5. Planejamento
+
+O planejamento semanal está em [Planejamento semanal](Planejamento%20semanal), e o registro semanal de atividades em [Progresso.md](Progresso.md).
 
 ---
 
 ## 6. Documentação técnica
-Organizar a documentação técnica, preferencialmente, nas seguintes pastas:Plaintextdocs/
 
+```
+docs/
 ├── arquitetura/
-├── estrutura_pista/
-├── rede_e_ips/
+│   └── mqtt.md                   ← todos os tópicos e formatos de mensagem
 ├── node_red/
-└── testes/
+│   ├── flows.json                ← fluxo completo (é só importar no Node-RED)
+│   ├── codigo/                   ← o código de cada nó, para leitura
+│   │   ├── 0-cadastro-de-carros.js            lista de carros (ID, nome, sigla, cor)
+│   │   ├── 1-interpreta-sensores-e-grupo.js   traduz as mensagens dos sensores
+│   │   ├── 2-estado-da-prova.js               cronômetro, pitstop, setores, classificação
+│   │   ├── 3-recebe-comandos.js               comandos da tela e do MQTT
+│   │   ├── 4-volante-para-carro.js            lê o car_id do volante
+│   │   ├── 5-arquivos-de-som.js               entrega a música e o som de motor
+│   │   └── pagina-dashboard.html              a tela no estilo F1
+│   └── audio/                    ← música de fundo e efeitos de motor
+└── imagens/                      ← prints do dashboard
+```
 
-Documentos disponíveis:
-Arquitetura geral do sistema: ____________________Planta baixa da pista e posição dos checkpoints: ____________________Tabela de endereçamento IP
-e configuração de rede: ____________________Fluxos do Node-RED (flows.json): ____________________Lista de materiais: ____________________
-Registros de testes de passagem: ____________________
+### Como instalar
+
+**1. Broker MQTT na Raspberry Pi**
+```bash
+sudo apt update && sudo apt install -y mosquitto mosquitto-clients
+printf "listener 1883\nallow_anonymous true\n" | sudo tee /etc/mosquitto/conf.d/rede.conf
+sudo systemctl enable mosquitto && sudo systemctl restart mosquitto
+```
+
+**2. Node-RED:** abra `http://IP_DA_RASPBERRY:1880`, vá em **Menu → Importar**, escolha `docs/node_red/flows.json` e clique em **Implementar**.
+
+**3. Configuração**
+
+| O quê | Onde |
+|---|---|
+| IPs das câmeras | nó **Página F1 (HTML)**, bloco `var CAMS` |
+| Carros (ID, nome, cor) | nó **Cadastro de carros**, aba *Ao iniciar* |
+| IP da Raspberry do volante | nó **Dados do volante**, botão de lápis do servidor |
+| Volume da música e do motor | nó **Página F1 (HTML)**: `VOL_MUSICA` e `VOL_VRUM` |
+
+**4. Dashboard:** abra `http://IP_DA_RASPBERRY:1880/f2`. No OBS, adicione uma **fonte de navegador** em 1920×1080 com esse endereço.
+
+**Teclas:**
+- **C**: painel de controle.
+- **F**: tela cheia.
+- **1 / 2 / 3**: troca a câmera.
+- **N / P**: troca o carro.
+- **M**: liga e desliga a música.
+
+![Resultado e classificação](docs/imagens/dashboard-resultado.jpg)
 
 ---
 
-7. Materiais e componentes
-Item	Quantidade	Origem	Situação
-Raspberry Pi 3 Model	1	Equipe	Disponível
-Cartão MicroSD (Node-RED instalado)	1	Equipe	Disponível
-Celulares com câmera	3	Equipe	Disponível
-Sensores de proximidade	A definir	Equipe	Aguardando entrega
-Roteador Wi-Fi (para rede de IPs únicos)	1	Equipe	Disponível
-Suportes/Tripés para celular na pista	3	Equipe	Em montagem
-Estrutura física da pista	1	Equipe / Organização	Em construção
-Fonte de alimentação Raspberry Pi	1	Equipe	Disponível
+## 7. Materiais e componentes
+
+| Item | Quantidade | Origem | Situação |
+|---|---|---|---|
+| Raspberry Pi 3 | 1 | Equipe | Em uso |
+| Cartão microSD (Node-RED instalado) | 1 | Equipe | Em uso |
+| Celulares com câmera (IP Webcam) | 3 | Equipe | Em uso |
+| Sensores de proximidade (ESP32 + VL53L0X) | 3 | Equipe / outro grupo | Em uso |
+| Roteador Wi-Fi | 1 | Equipe | Em uso |
+| Suportes para celular na pista | 3 | Equipe | Em montagem |
+| Estrutura física da pista | 1 | Equipe / Organização | Em construção |
+| Fonte de alimentação da Raspberry Pi | 1 | Equipe | Em uso |
+
 ---
 
-8. Comunicação do sistema
-Envio de Checkpoint (Sensor / Node-RED -> Sistema)
+## 8. Comunicação do sistema
 
-Quando o carrinho passa por um dos 3 checkpoints, o sensor de proximidade aciona a detecção e a Raspberry Pi 3 (via Node-RED) envia uma notificação do checkpoint.
+Toda a comunicação é feita por **MQTT 3.1.1 sobre TCP**, na **porta 1883**, com mensagens em **UTF-8**. A lista completa está em [docs/arquitetura/mqtt.md](docs/arquitetura/mqtt.md).
 
-Protocolo: UDP Unicast ou MQTT (conforme exigência do sistema da organização)
-Porta: 5000 (UDP) / 1883 (MQTT)
-Formato: JSON em UTF-8
+### Entradas (sensores e volante → Node-RED)
 
-Formato do evento de passagem no checkpoint enviado pelo Node-RED:
+| Tópico | Mensagem |
+|---|---|
+| `corrida/checkpoint/1`, `/2`, `/3` | `DETECTADO` ou `NAO DETECTADO` |
+| `corrida/grupo_atual` | `Grupo 5` (define o carro que vai correr) |
+| `dados_volante` (Raspberry do volante) | `{"car_id": 1, "volante": 0.02, "acelerador": 1}` |
 
-json
+### Saída (Node-RED → organização e outros grupos)
+
+Tópico `corrida/resultado`, mensagem retida:
+```json
 {
-  "equipe": "Equipe XX",
-  "checkpoint_id": 1,
-  "camera_ip": "192.168.1.101",
-  "timestamp_ms": 1726588800000,
-  "status": "carro_detectado"
+  "grupo": "BMZ",
+  "id": "1",
+  "tempo_segundos": 3.498,
+  "tempo_ms": 3498,
+  "tempo_pitstop_segundos": 1.397,
+  "pitstop_concluido": true
 }
-Telemetria e Tempos da Pista
-Protocolo: MQTT 3.1.1 sobre TCP
-Porta: 1883
-Tópico previsto: pista/<equipe>/checkpoints
+```
 
-Telemetria e Tempos da PistaProtocolo: MQTT 3.1.1 sobre TCPPorta: 1883Tópico previsto: pista/<equipe>/checkpoints9. Testes realizadosRegistrar os testes relevantes do
-projeto. Para registros mais detalhados, utilizar docs/testes/.DataTesteResultadoPróxima ação//2026Teste de ping e latência dos 3 celulares na redeSucessoConfigurar
-streams no Node-RED//2026Teste de fluxo Node-RED na Raspberry Pi 3SucessoIntegrar gatilho visual de passagem10. ObservaçõesRegistrar aqui informações importantes que
-não se encaixem nas demais seções (ex.: condições de iluminação necessárias para a câmera dos celulares, ajustes de sensibilidade da detecção).
 ---
 
+## 9. Testes realizados
 
-9. Testes realizados
+| Data | Teste | Resultado | Próxima ação |
+|---|---|---|---|
+| Semana 3 | Valores aleatórios simulando o sensor a cada 5 segundos | Fluxo funcionou com dados simulados | Testar com sensor real |
+| Semana 3 | Leitura com sensor provisório | Valor lido, mas instável com o carrinho | Estabilizar a leitura |
+| 18/11/2026 | Câmera do celular no dashboard + sensor de distância | Vídeo e leitura funcionando no Node-RED | Ajustar o limite de detecção |
+| 11/12/2026 | 3 checkpoints por MQTT (largada, pitstop, chegada) | Tempo total e de pit calculados corretamente | Integrar o volante |
+| 11/12/2026 | Identificação do carro pelo volante (`car_id`) | Dashboard troca o carro sozinho | Adicionar som |
+| 14/12/2026 | Música de fundo e som de motor nas trocas de câmera | Funcionando no navegador e no OBS | Montagem final da pista |
 
-Registrar os testes relevantes do projeto. Para registros mais detalhados, utilizar docs/testes/.
+---
 
-Data	Teste	Resultado	Próxima ação
-//2026	Teste de ping e latência dos 3 celulares na rede	Sucesso	Configurar streams no Node-RED
-//2026	Teste de fluxo Node-RED na Raspberry Pi 3	Sucesso	Integrar gatilho visual de passagem
-Semana 3	Valores aleatórios simulando o sensor a cada 5 segundos	Fluxo funcionou com dados simulados	Testar com sensor real
-Semana 3	Leitura com sensor provisório	Valor lido, mas instável com o carrinho	Estabilizar a leitura
+## 10. Observações
 
-10. Observações
-
-Telemetria e Tempos da PistaProtocolo: MQTT 3.1.1 sobre TCPPorta: 1883Tópico previsto: pista/<equipe>/checkpoints9. Testes realizadosRegistrar os testes relevantes do
-projeto. Para registros mais detalhados, utilizar docs/testes/.DataTesteResultadoPróxima ação//2026Teste de ping e latência dos 3 celulares na redeSucessoConfigurar
-streams no Node-RED//2026Teste de fluxo Node-RED na Raspberry Pi 3SucessoIntegrar gatilho visual de passagem10. ObservaçõesRegistrar aqui informações importantes que
-não se encaixem nas demais seções (ex.: condições de iluminação necessárias para a câmera dos celulares, ajustes de sensibilidade da detecç
-
-Principal alteração realizada:
-Foco trocado de "Veículo" para "Pista e Sistema de Checkpoints": todas as seções (objetivo, áreas dos integrantes, componentes, diagramas e estado do desenvolvimento) agora refletem a criação do circuito e o monitoramento via sensores de proximidade + 3 câmeras IP em celulares + Raspberry Pi 3 rodando Node-RED.
-
-
+- **Som no navegador:** o navegador só toca som depois do primeiro clique na página. No OBS, use "Interagir" e clique uma vez, ou marque "Controlar áudio pelo OBS".
+- **IPs fixos:** se o roteador reiniciar e algum IP mudar, atualize os IPs das câmeras no nó **Página F1 (HTML)** e o IP do broker nos sensores.
+- **Wi-Fi:** os ESP32 só conectam em Wi-Fi de 2,4 GHz.
+- **Tecnologias:**
+  - Node-RED
+  - MQTT (Mosquitto)
+  - Raspberry Pi 3
+  - ESP32 + VL53L0X
+  - IP Webcam
+  - HTML, CSS e JavaScript
+  - ElevenLabs (música e efeitos sonoros)
+  - OBS Studio
