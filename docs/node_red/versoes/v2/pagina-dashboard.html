@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova de tempo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+/* Os IPs das câmeras ficam no bloco "CAMS", no começo do <script> lá embaixo. */
+:root{
+  --red:#e10600; --purple:#a855f7; --green:#22c55e; --yellow:#facc15;
+  --panel:rgba(14,14,22,.86); --panel2:rgba(28,28,40,.92); --line:rgba(255,255,255,.10);
+  --txt:#fff; --dim:#9aa0ad;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;color:var(--txt);
+  font-family:'Titillium Web','Arial Narrow',Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:#06060a;overflow:hidden}
+
+/* câmeras */
+.cw{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+.cw.on{opacity:1}
+.cw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cw .nosig{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;color:#555b66;font-weight:700;letter-spacing:6px;font-size:28px;background:
+  repeating-linear-gradient(135deg,#0b0b11 0 40px,#0e0e15 40px 80px)}
+.cw .nosig small{font-size:18px;letter-spacing:2px;color:#444a55}
+.cw.ok .nosig{display:none}
+.vig{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.6) 100%)}
+
+/* topo */
+.brand{position:absolute;left:48px;top:40px;display:flex;align-items:stretch;gap:14px}
+.brand .bar{width:8px;background:var(--red);transform:skewX(-12deg)}
+.brand b{display:block;font-size:40px;font-weight:900;font-style:italic;line-height:1;letter-spacing:1px}
+.brand span{display:block;font-size:17px;font-weight:600;letter-spacing:7px;color:#d8d8de;margin-top:6px}
+
+.bestlap{position:absolute;right:48px;top:40px;display:flex;height:72px;background:var(--panel);min-width:430px;
+  border-radius:4px;overflow:hidden}
+.bestlap .ic{width:72px;background:var(--purple);display:flex;align-items:center;justify-content:center}
+.bestlap .ic svg{width:34px;height:34px}
+.bestlap .bd{flex:1;padding:8px 20px;display:flex;flex-direction:column;justify-content:center}
+.bestlap .lb{font-size:14px;font-weight:700;letter-spacing:4px;color:#d9c2ff}
+.bestlap .who{font-size:24px;font-weight:700}
+.bestlap .tm{padding:0 22px;display:flex;align-items:center;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* torre */
+.tower{position:absolute;left:48px;top:150px;width:420px;background:var(--panel);border-radius:4px;overflow:hidden;
+  backdrop-filter:blur(6px)}
+.tower .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;
+  font-size:14px;font-weight:700;letter-spacing:4px;color:#cfd2da;border-bottom:3px solid var(--red)}
+.row{display:flex;align-items:center;height:42px;border-bottom:1px solid var(--line);font-weight:700;font-size:21px;
+  transition:background .4s}
+.row .ps{width:46px;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;color:#000;
+  font-size:20px;font-weight:900}
+.row .cl{width:6px;height:26px;margin:0 12px 0 10px;border-radius:2px}
+.row .tg{width:62px;letter-spacing:1px}
+.row .nm{flex:1;font-weight:600;font-size:17px;color:#c8cbd3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{width:120px;text-align:right;padding-right:16px;font-variant-numeric:tabular-nums}
+.row.none .ps{background:rgba(255,255,255,.08);color:#777}
+.row.none .tm{color:#6b7080;font-size:15px;letter-spacing:2px}
+.row.cur{background:rgba(225,6,0,.22)}
+.row.cur .nm{color:#fff}
+.row.up{background:rgba(34,197,94,.35)} .row.dn{background:rgba(225,6,0,.45)}
+.row.best .tm{color:var(--purple)}
+.empty{padding:18px 16px;color:#9aa0ad;font-size:18px;font-weight:600;letter-spacing:1px}
+
+/* parte de baixo: carro na pista */
+.lower{position:absolute;left:48px;bottom:48px;display:flex;align-items:stretch;gap:0;height:132px}
+.lower .car{display:flex;align-items:center;background:var(--panel);padding-right:30px;border-radius:4px 0 0 4px}
+.lower .tag{width:112px;height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;
+  font-style:italic;background:#333;border-radius:4px 0 0 4px}
+.lower .info{padding:0 26px}
+.lower .info b{display:block;font-size:42px;font-weight:900;font-style:italic;line-height:1.05}
+.lower .info span{display:block;font-size:17px;font-weight:600;letter-spacing:4px;color:#c9ccd4;margin-top:6px}
+.lower .clock{background:var(--panel2);min-width:300px;padding:14px 28px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
+.lower .clock small,.lower .box small{font-size:14px;font-weight:700;letter-spacing:4px;color:#aeb3bf}
+.lower .clock .t{font-size:60px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.lower .box{background:var(--panel);min-width:190px;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;
+  align-items:flex-end;border-left:1px solid var(--line)}
+.lower .box:last-child{border-radius:0 4px 4px 0}
+.lower .box .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.v.p{color:var(--purple)} .v.g{color:var(--green)} .v.y{color:var(--yellow)} .v.r{color:#ff4d4d}
+.sects{display:flex;gap:6px;margin-top:10px}
+.sects div{width:120px}
+.sects i{display:block;height:7px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:4px}
+.sects i.p{background:var(--purple)} .sects i.g{background:var(--green)} .sects i.y{background:var(--yellow)}
+.sects small{font-size:13px;font-weight:700;letter-spacing:2px;color:#aeb3bf}
+.sects b{float:right;font-size:14px;font-variant-numeric:tabular-nums}
+
+/* cartão de volta */
+.lapcard{position:absolute;right:48px;top:140px;width:520px;background:var(--panel);border-radius:4px;overflow:hidden;
+  transform:translateX(620px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.lapcard.show{transform:none}
+.lapcard .top{padding:10px 20px;font-size:16px;font-weight:900;letter-spacing:5px;background:#555}
+.lapcard.p .top{background:var(--purple)} .lapcard.g .top{background:var(--green);color:#03250f}
+.lapcard.y .top{background:var(--yellow);color:#2a2100} .lapcard.x .top{background:#6b7080}
+.lapcard .mid{display:flex;align-items:center;padding:16px 20px;gap:16px}
+.lapcard .mid .cl{width:8px;height:56px;border-radius:2px}
+.lapcard .mid .who{flex:1}
+.lapcard .mid .who b{display:block;font-size:30px;font-weight:900;font-style:italic;line-height:1}
+.lapcard .mid .who span{font-size:16px;color:#b8bcc6;font-weight:600;letter-spacing:2px}
+.lapcard .mid .tm{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}
+.lapcard .bot{display:flex;justify-content:space-between;padding:10px 20px 14px;font-size:22px;font-weight:700;
+  border-top:1px solid var(--line)}
+.up-ar{color:var(--green)} .dn-ar{color:#ff4d4d}
+
+/* bandeira, alertas, câmera, status */
+.flag{position:absolute;left:50%;top:40px;transform:translateX(-50%);padding:12px 40px;font-size:28px;font-weight:900;
+  letter-spacing:6px;border-radius:4px;display:none}
+.flag.yellow{display:block;background:var(--yellow);color:#221a00}
+.flag.red{display:block;background:var(--red)}
+.flag.finish{display:block;color:#000;background:repeating-conic-gradient(#fff 0 25%,#ddd 0 50%) 0 0/24px 24px}
+.alert{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#b45309;padding:12px 28px;
+  font-size:22px;font-weight:700;letter-spacing:2px;border-radius:4px;display:none}
+.alert.show{display:block}
+.campill{position:absolute;right:48px;bottom:84px;background:var(--panel);padding:10px 20px;font-size:22px;font-weight:900;
+  letter-spacing:2px;border-radius:4px;display:flex;gap:12px;align-items:center}
+.campill span{font-weight:600;color:#c9ccd4;font-size:18px}
+.status{position:absolute;right:48px;bottom:46px;font-size:15px;font-weight:700;letter-spacing:3px;color:#ff4d4d}
+.status.on{color:var(--green)}
+
+/* painel de controle (tecla C) */
+#panel{position:fixed;right:16px;top:16px;width:340px;background:#15151f;border:1px solid #333;border-radius:8px;
+  padding:16px;font-family:Arial,sans-serif;font-size:14px;z-index:9;display:none;color:#eee}
+#panel.show{display:block}
+#panel h3{font-size:15px;margin-bottom:10px}
+#panel label{display:block;margin:12px 0 6px;color:#aaa;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+#panel select{width:100%;padding:8px;background:#222;color:#fff;border:1px solid #444;border-radius:4px;font-size:15px}
+#panel .bt{display:flex;flex-wrap:wrap;gap:6px}
+#panel button{flex:1;padding:8px 6px;background:#2a2a38;color:#fff;border:1px solid #444;border-radius:4px;cursor:pointer;font-size:13px}
+#panel button:hover{background:#3a3a4c}
+#panel .help{margin-top:12px;color:#888;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cams"></div>
+  <div class="vig"></div>
+
+  <div class="brand"><div class="bar"></div><div><b>PROJETO RACE</b><span>PROVA DE TEMPO</span></div></div>
+
+  <div class="bestlap">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></div>
+    <div class="bd"><div class="lb">MELHOR VOLTA</div><div class="who" id="bestWho">—</div></div>
+    <div class="tm" id="bestTm">—</div>
+  </div>
+
+  <div class="flag" id="flag"></div>
+  <div class="alert" id="alert"></div>
+
+  <div class="tower">
+    <div class="hd"><span>CLASSIFICAÇÃO</span><span>TEMPO</span></div>
+    <div id="rows"><div class="empty">Conectando ao Node-RED…</div></div>
+  </div>
+
+  <div class="lapcard" id="lapcard">
+    <div class="top" id="lcTop">VOLTA</div>
+    <div class="mid"><div class="cl" id="lcCl"></div><div class="who"><b id="lcTag"></b><span id="lcName"></span></div><div class="tm" id="lcTm"></div></div>
+    <div class="bot"><span id="lcDelta"></span><span id="lcPos"></span></div>
+  </div>
+
+  <div class="lower">
+    <div class="car"><div class="tag" id="curTag">--</div>
+      <div class="info"><b id="curName">AGUARDANDO CARRO</b><span id="curSub">PASSE PELO SENSOR PARA INICIAR</span>
+        <div class="sects" id="sects"></div></div></div>
+    <div class="clock"><small>TEMPO DE VOLTA</small><div class="t" id="clock">—</div></div>
+    <div class="box"><small>ÚLTIMA</small><div class="v" id="last">—</div></div>
+    <div class="box"><small>MELHOR</small><div class="v" id="pb">—</div></div>
+    <div class="box"><small>DELTA</small><div class="v" id="delta">—</div></div>
+  </div>
+
+  <div class="campill"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="#fff" stroke-width="2"><rect x="1" y="1" width="17" height="16" rx="2"/><path d="M18 7l7-4v12l-7-4"/></svg>
+    <b id="camNo">CAM 1</b><span id="camName"></span></div>
+  <div class="status" id="status">● OFFLINE</div>
+</div>
+
+<div id="panel">
+  <h3>Painel de controle</h3>
+  <label>Carro na pista</label>
+  <select id="selCar"></select>
+  <div class="bt" style="margin-top:6px"><button onclick="stepCar(-1)">◀ anterior (P)</button><button onclick="stepCar(1)">próximo (N) ▶</button></div>
+  <label>Câmera</label>
+  <div class="bt"><button onclick="setCamCmd(1)">1</button><button onclick="setCamCmd(2)">2</button><button onclick="setCamCmd(3)">3</button></div>
+  <label>Bandeira</label>
+  <div class="bt"><button onclick="cmd('flag','green')">Verde</button><button onclick="cmd('flag','yellow')">Amarela</button>
+    <button onclick="cmd('flag','red')">Vermelha</button><button onclick="cmd('flag','finish')">Chegada</button></div>
+  <label>Sessão</label>
+  <div class="bt"><button onclick="cmd('clear')">Cancelar volta atual</button><button id="btReset" onclick="askReset()">Zerar tudo</button></div>
+  <div class="help">Teclas: C painel · F tela cheia · 1 2 3 câmera · N / P troca o carro na pista</div>
+</div>
+
+<script>
+/* ======================= CÂMERAS ======================= */
+var CAMS = [
+  { url: 'http://192.168.0.105:8080/video', name: 'RETA PRINCIPAL' },
+  { url: 'http://192.168.0.102:8080/video', name: 'CURVA 1' },
+  { url: 'http://192.168.0.103:8080/video', name: 'CURVA 2' }
+];
+/* ======================================================= */
+
+var qs = new URLSearchParams(location.search);
+CAMS.forEach(function (c, i) { var u = qs.get('cam' + (i + 1)); if (u) c.url = u; });
+
+var $ = function (id) { return document.getElementById(id); };
+var state = null, off = 0, activeCam = 1, lastEventKey = null, prevPos = {}, lcTimer = null;
+
+/* ---------- escala 1920x1080 ---------- */
+function fit() {
+  var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $('stage').style.transform = 'scale(' + s + ') translate(-50%,-50%)';
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- câmeras ---------- */
+CAMS.forEach(function (c, i) {
+  var w = document.createElement('div'); w.className = 'cw'; w.id = 'cw' + (i + 1);
+  w.innerHTML = '<div class="nosig">SEM SINAL · CAM ' + (i + 1) + '<small>' + c.url + '</small></div>';
+  var img = document.createElement('img'); img.alt = '';
+  img.onerror = function () { w.classList.remove('ok'); setTimeout(function () { img.src = c.url + (c.url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); }, 3000); };
+  w.insertBefore(img, w.firstChild);
+  img.src = c.url;
+  $('cams').appendChild(w);
+  setInterval(function () { if (img.naturalWidth > 0) w.classList.add('ok'); }, 700);
+});
+function showCam(n) {
+  activeCam = n;
+  for (var i = 1; i <= CAMS.length; i++) $('cw' + i).classList.toggle('on', i === n);
+  $('camNo').textContent = 'CAM ' + n;
+  $('camName').textContent = CAMS[n - 1] ? CAMS[n - 1].name : '';
+}
+showCam(1);   // a câmera 1 aparece já ao abrir, mesmo sem Node-RED
+
+/* ---------- formatos ---------- */
+function fmt(t) {
+  if (t === null || t === undefined || !isFinite(t)) return '—';
+  if (t >= 60) { var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(3); }
+  return t.toFixed(3);
+}
+function fd(d) { if (d === null || d === undefined) return '—'; return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toFixed(3); }
+function carOf(code) { if (!state) return null; for (var i = 0; i < state.cars.length; i++) if (state.cars[i].code === code) return state.cars[i]; return null; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/* ---------- WebSocket ---------- */
+var ws = null;
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/race');
+  ws.onopen = function () { $('status').textContent = '● ONLINE'; $('status').className = 'status on'; ws.send(JSON.stringify({ type: 'hello' })); };
+  ws.onclose = function () { $('status').textContent = '● OFFLINE'; $('status').className = 'status'; setTimeout(connect, 2000); };
+  ws.onmessage = function (e) { try { render(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+}
+connect();
+function cmd(c, v) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'cmd', cmd: c, value: v })); }
+function setCamCmd(n) { showCam(n); cmd('cam', n); }
+function stepCar(d) {
+  if (!state || !state.cars.length) return;
+  var i = 0; state.cars.forEach(function (c, k) { if (c.code === state.onTrack) i = k; });
+  i = (i + d + state.cars.length) % state.cars.length;
+  cmd('car', state.cars[i].code);
+}
+var resetArm = 0;
+function askReset() {
+  if (Date.now() - resetArm < 3000) { cmd('reset'); $('btReset').textContent = 'Zerar tudo'; resetArm = 0; return; }
+  resetArm = Date.now(); $('btReset').textContent = 'Clique de novo p/ zerar';
+  setTimeout(function () { $('btReset').textContent = 'Zerar tudo'; }, 3000);
+}
+$('selCar').onchange = function () { cmd('car', this.value); };
+
+/* ---------- desenho ---------- */
+function render(d) {
+  state = d; off = d.now - Date.now();
+  if (d.cam && d.cam !== activeCam) showCam(d.cam);
+
+  // seletor de carro
+  var sel = $('selCar'), opts = d.cars.map(function (c) { return '<option value="' + esc(c.code) + '">' + esc(c.tag + ' · ' + c.name + ' (' + c.code + ')') + '</option>'; }).join('');
+  if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
+  if (d.onTrack) sel.value = d.onTrack;
+
+  // torre
+  if (!d.cars.length) $('rows').innerHTML = '<div class="empty">Nenhum carro no nó "Cadastro de carros"</div>';
+  else {
+    var newPos = {};
+    $('rows').innerHTML = d.board.map(function (r, i) {
+      newPos[r.code] = r.pos;
+      var cls = 'row' + (r.best === null ? ' none' : '') + (r.code === d.onTrack ? ' cur' : '') + (i === 0 && r.best !== null ? ' best' : '');
+      var pp = prevPos[r.code];
+      if (r.pos && pp && r.pos < pp) cls += ' up'; else if (r.pos && pp && r.pos > pp) cls += ' dn';
+      var tm = r.best === null ? 'SEM TEMPO' : (r.pos === 1 ? fmt(r.best) : '+' + r.gap.toFixed(3));
+      return '<div class="' + cls + '"><div class="ps">' + (r.pos || '–') + '</div><div class="cl" style="background:' + esc(r.color) + '"></div>' +
+        '<div class="tg">' + esc(r.tag) + '</div><div class="nm">' + esc(r.name) + '</div><div class="tm">' + tm + '</div></div>';
+    }).join('');
+    if (d.event && d.event.type === 'lap') setTimeout(function () { document.querySelectorAll('.row.up,.row.dn').forEach(function (e) { e.classList.remove('up', 'dn'); }); }, 2500);
+    prevPos = newPos;
+  }
+
+  // melhor volta
+  var bc = d.best ? carOf(d.best.code) : null;
+  $('bestWho').textContent = bc ? bc.tag + ' · ' + bc.name : '—';
+  $('bestTm').textContent = d.best ? fmt(d.best.time) : '—';
+
+  // carro na pista
+  var oc = carOf(d.onTrack), row = null;
+  d.board.forEach(function (r) { if (r.code === d.onTrack) row = r; });
+  $('curTag').textContent = oc ? oc.tag : '--';
+  $('curTag').style.background = oc ? oc.color : '#333';
+  $('curName').textContent = oc ? oc.name : 'AGUARDANDO CARRO';
+  $('curSub').textContent = d.cur ? 'VOLTA ' + d.cur.lap + ' · NA PISTA' : (oc ? 'PRÓXIMO · PASSE PELO SENSOR 1' : 'CADASTRE OS CARROS NO NODE-RED');
+  $('last').textContent = row ? fmt(row.last) : '—';
+  $('pb').textContent = row ? fmt(row.best) : '—';
+  var dl = $('delta');
+  if (d.cur && d.cur.delta !== null && d.cur.delta !== undefined) { dl.textContent = fd(d.cur.delta); dl.className = 'v ' + (d.cur.delta <= 0 ? 'g' : 'r'); }
+  else if (d.event && d.event.type === 'lap' && d.event.delta !== null) { dl.textContent = fd(d.event.delta); dl.className = 'v ' + (d.event.delta <= 0 ? 'g' : 'r'); }
+  else if (!d.cur) { dl.textContent = '—'; dl.className = 'v'; }
+
+  // setores (só se houver mais de 1 sensor)
+  var sh = '';
+  if (d.nsens > 1) for (var i = 0; i < d.nsens; i++) {
+    var s = d.cur && d.cur.sect[i];
+    sh += '<div><small>S' + (i + 1) + '</small><b>' + (s ? s.t.toFixed(3) : '') + '</b><i class="' + (s ? s.c : '') + '"></i></div>';
+  }
+  $('sects').innerHTML = sh;
+
+  // bandeira
+  var f = $('flag'); f.className = 'flag ' + (d.flag || '');
+  f.textContent = { yellow: 'BANDEIRA AMARELA', red: 'BANDEIRA VERMELHA', finish: 'FIM DA SESSÃO' }[d.flag] || '';
+
+  // código desconhecido
+  var a = $('alert');
+  if (d.unknown && d.now - d.unknown.at < 8000) { a.textContent = 'CÓDIGO NÃO CADASTRADO: ' + d.unknown.code; a.classList.add('show'); setTimeout(function () { a.classList.remove('show'); }, 8000 - (d.now - d.unknown.at)); }
+
+  // cartão de volta
+  if (d.event) {
+    var k = d.event.code + '#' + d.event.lap + '#' + d.event.time;
+    if (k !== lastEventKey) { lastEventKey = k; lapCard(d.event); }
+  }
+}
+
+function lapCard(e) {
+  var c = carOf(e.code) || { tag: e.code, name: '', color: '#888' }, lc = $('lapcard');
+  if (e.type === 'invalid') {
+    lc.className = 'lapcard x'; $('lcTop').textContent = 'VOLTA ' + e.lap + ' · INVÁLIDA';
+    $('lcTm').textContent = fmt(e.time); $('lcDelta').textContent = e.reason || ''; $('lcPos').textContent = '';
+  } else {
+    var k = e.overall ? 'p' : e.personal ? 'g' : 'y';
+    lc.className = 'lapcard ' + k;
+    $('lcTop').textContent = 'VOLTA ' + e.lap + (e.overall ? ' · MELHOR VOLTA' : e.personal ? ' · MELHOR PESSOAL' : '');
+    $('lcTm').textContent = fmt(e.time);
+    $('lcDelta').innerHTML = e.delta === null ? 'PRIMEIRA VOLTA' : fd(e.delta);
+    var ar = '';
+    if (e.prevPos && e.pos < e.prevPos) ar = ' <span class="up-ar">▲' + (e.prevPos - e.pos) + '</span>';
+    else if (e.prevPos && e.pos > e.prevPos) ar = ' <span class="dn-ar">▼' + (e.pos - e.prevPos) + '</span>';
+    $('lcPos').innerHTML = 'P' + e.pos + ar;
+  }
+  $('lcCl').style.background = c.color; $('lcTag').textContent = c.tag; $('lcName').textContent = c.name;
+  requestAnimationFrame(function () { lc.classList.add('show'); });
+  clearTimeout(lcTimer); lcTimer = setTimeout(function () { lc.classList.remove('show'); }, 7000);
+}
+
+/* ---------- cronômetro ao vivo ---------- */
+(function tick() {
+  var el = $('clock');
+  if (state && state.cur) {
+    var t = (Date.now() + off - state.cur.t0) / 1000;
+    el.textContent = t > state.maxLap ? '—' : fmt(t);
+  } else el.textContent = '—';
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- teclas ---------- */
+addEventListener('keydown', function (e) {
+  if (e.target.tagName === 'SELECT') return;
+  var k = e.key.toLowerCase();
+  if (k === 'c') $('panel').classList.toggle('show');
+  else if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+  else if (k >= '1' && k <= '3') setCamCmd(parseInt(k, 10));
+  else if (k === 'n') stepCar(1);
+  else if (k === 'p') stepCar(-1);
+});
+</script>
+</body>
+</html>

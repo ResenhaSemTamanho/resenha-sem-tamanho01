@@ -118,7 +118,7 @@ Só um carro corre por vez. O pitstop é opcional: sem ele, o tempo vale, só n�
 
 ## 5. Planejamento
 
-O planejamento semanal está em [Planejamento semanal](Planejamento%20semanal), e o registro semanal de atividades em [Progresso.md](Progresso.md).
+O cronograma da equipe está em [Planejamento semanal](Planejamento%20semanal), e o registro semanal de atividades em [Progresso.md](Progresso.md).
 
 ---
 
@@ -128,8 +128,12 @@ O planejamento semanal está em [Planejamento semanal](Planejamento%20semanal), 
 docs/
 ├── arquitetura/
 │   └── mqtt.md                   ← todos os tópicos e formatos de mensagem
+├── rede_e_ips/
+│   └── README.md                 ← tabela de IPs, portas e configuração do Mosquitto
+├── testes/
+│   └── README.md                 ← registro de todos os testes e problemas resolvidos
 ├── node_red/
-│   ├── flows.json                ← fluxo completo (é só importar no Node-RED)
+│   ├── flows.json                ← fluxo atual (é só importar no Node-RED)
 │   ├── codigo/                   ← o código de cada nó, para leitura
 │   │   ├── 0-cadastro-de-carros.js            lista de carros (ID, nome, sigla, cor)
 │   │   ├── 1-interpreta-sensores-e-grupo.js   traduz as mensagens dos sensores
@@ -138,9 +142,17 @@ docs/
 │   │   ├── 4-volante-para-carro.js            lê o car_id do volante
 │   │   ├── 5-arquivos-de-som.js               entrega a música e o som de motor
 │   │   └── pagina-dashboard.html              a tela no estilo F1
+│   ├── versoes/                  ← versões anteriores do fluxo e da página (v2 a v5)
 │   └── audio/                    ← música de fundo e efeitos de motor
 └── imagens/                      ← prints do dashboard
 ```
+
+Documentos disponíveis:
+- [Comunicação MQTT](docs/arquitetura/mqtt.md)
+- [Rede e endereços IP](docs/rede_e_ips/README.md)
+- [Fluxo do Node-RED (flows.json)](docs/node_red/flows.json)
+- [Histórico de versões do dashboard](docs/node_red/versoes/README.md)
+- [Registro de testes](docs/testes/README.md)
 
 ### Como instalar
 

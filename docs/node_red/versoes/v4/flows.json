@@ -1,0 +1,474 @@
+[
+ {
+  "id": "pt_tab_v7",
+  "type": "tab",
+  "label": "Prova de tempo v4",
+  "disabled": false,
+  "info": "Prova de tempo, um carro por vez. Tela: http://IP_DO_RASPBERRY:1880/f1"
+ },
+ {
+  "id": "pt_broker_v7",
+  "type": "mqtt-broker",
+  "name": "Mosquitto local",
+  "broker": "localhost",
+  "port": "1883",
+  "clientid": "",
+  "autoConnect": true,
+  "usetls": false,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true,
+  "autoUnsubscribe": true,
+  "birthTopic": "",
+  "birthQos": "0",
+  "birthPayload": "",
+  "birthMsg": {},
+  "closeTopic": "",
+  "closeQos": "0",
+  "closePayload": "",
+  "closeMsg": {},
+  "willTopic": "",
+  "willQos": "0",
+  "willPayload": "",
+  "willMsg": {},
+  "userProps": "",
+  "sessionExpiry": ""
+ },
+ {
+  "id": "pt_wsl_v7",
+  "type": "websocket-listener",
+  "path": "/ws/race",
+  "wholemsg": "false"
+ },
+ {
+  "id": "pt_c1",
+  "type": "comment",
+  "z": "pt_tab_v7",
+  "x": 200,
+  "y": 40,
+  "name": "1) SENSORES: corrida/checkpoint/1 (largada), /2 (meio, opcional), /3 (chegada) - payload DETECTADO",
+  "info": "Mesma lógica do grupo da manhã. Só \"DETECTADO\" conta; \"NAO DETECTADO\" é ignorado.\ncorrida/grupo_atual escolhe o carro na pista.",
+  "wires": []
+ },
+ {
+  "id": "pt_mq1",
+  "type": "mqtt in",
+  "z": "pt_tab_v7",
+  "x": 170,
+  "y": 100,
+  "name": "Checkpoints corrida/checkpoint/+",
+  "topic": "corrida/checkpoint/+",
+  "qos": "0",
+  "datatype": "utf8",
+  "broker": "pt_broker_v7",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "wires": [
+   [
+    "pt_parse",
+    "pt_dbg"
+   ]
+  ]
+ },
+ {
+  "id": "pt_mq2",
+  "type": "mqtt in",
+  "z": "pt_tab_v7",
+  "x": 170,
+  "y": 150,
+  "name": "Grupo atual corrida/grupo_atual",
+  "topic": "corrida/grupo_atual",
+  "qos": "0",
+  "datatype": "utf8",
+  "broker": "pt_broker_v7",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "wires": [
+   [
+    "pt_parse",
+    "pt_dbg"
+   ]
+  ]
+ },
+ {
+  "id": "pt_dbg",
+  "type": "debug",
+  "z": "pt_tab_v7",
+  "x": 470,
+  "y": 40,
+  "name": "MQTT bruto",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": false,
+  "complete": "true",
+  "targetType": "full",
+  "statusVal": "",
+  "statusType": "auto",
+  "wires": []
+ },
+ {
+  "id": "pt_i1",
+  "type": "inject",
+  "z": "pt_tab_v7",
+  "x": 170,
+  "y": 220,
+  "name": "Teste: LARGADA",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "corrida/checkpoint/1",
+  "payload": "DETECTADO",
+  "payloadType": "str",
+  "wires": [
+   [
+    "pt_parse"
+   ]
+  ]
+ },
+ {
+  "id": "pt_i2",
+  "type": "inject",
+  "z": "pt_tab_v7",
+  "x": 170,
+  "y": 260,
+  "name": "Teste: MEIO",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "corrida/checkpoint/2",
+  "payload": "DETECTADO",
+  "payloadType": "str",
+  "wires": [
+   [
+    "pt_parse"
+   ]
+  ]
+ },
+ {
+  "id": "pt_i3",
+  "type": "inject",
+  "z": "pt_tab_v7",
+  "x": 170,
+  "y": 300,
+  "name": "Teste: CHEGADA",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "corrida/checkpoint/3",
+  "payload": "DETECTADO",
+  "payloadType": "str",
+  "wires": [
+   [
+    "pt_parse"
+   ]
+  ]
+ },
+ {
+  "id": "pt_i4",
+  "type": "inject",
+  "z": "pt_tab_v7",
+  "x": 170,
+  "y": 340,
+  "name": "Teste: grupo = Grupo 5",
+  "props": [
+   {
+    "p": "payload"
+   },
+   {
+    "p": "topic",
+    "vt": "str"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "corrida/grupo_atual",
+  "payload": "Grupo 5",
+  "payloadType": "str",
+  "wires": [
+   [
+    "pt_parse"
+   ]
+  ]
+ },
+ {
+  "id": "pt_parse",
+  "type": "function",
+  "z": "pt_tab_v7",
+  "x": 500,
+  "y": 160,
+  "name": "Interpreta sensores e grupo",
+  "func": "// =====================================================================\n//  INTERPRETA SENSORES E GRUPO  (mesma lógica do grupo da manhã)\n//   corrida/checkpoint/1  \"DETECTADO\" = LARGADA\n//   corrida/checkpoint/2  \"DETECTADO\" = MEIO (opcional)\n//   corrida/checkpoint/3  \"DETECTADO\" = CHEGADA\n//   corrida/grupo_atual   \"Grupo 1\" / \"1\" / \"BMZ\" = carro que vai correr\n//   Qualquer outra mensagem (ex.: \"NAO DETECTADO\") é ignorada.\n// =====================================================================\nconst INTERVALO = 1500; // ms: ignora DETECTADO repetido do mesmo sensor\n\nlet txt = msg.payload;\nif (Buffer.isBuffer(txt)) txt = txt.toString();\ntxt = String(txt === undefined || txt === null ? '' : txt).trim();\nconst topic = String(msg.topic || '');\n\n// ---------- troca de grupo / carro ----------\nif (topic === 'corrida/grupo_atual') {\n    if (!txt) return null;\n    const cars = flow.get('CARS') || [];\n    const low = txt.toLowerCase();\n    let car = cars.find(function (c) {\n        return String(c.code).toLowerCase() === low || String(c.name).toLowerCase() === low || String(c.tag).toLowerCase() === low;\n    });\n    if (!car) {                                     // \"Grupo 5\" -> carro de código 5\n        const n = txt.match(/(\\d+)\\s*$/);\n        if (n) car = cars.find(function (c) { return String(c.code) === String(parseInt(n[1], 10)); });\n    }\n    if (!car) {\n        node.warn('Grupo não encontrado no Cadastro de carros: ' + txt);\n        node.status({ fill: 'yellow', shape: 'ring', text: 'grupo desconhecido: ' + txt });\n        return null;\n    }\n    node.status({ fill: 'blue', shape: 'dot', text: 'na pista: ' + car.name });\n    return { topic: 'car', payload: String(car.code) };\n}\n\n// ---------- checkpoints ----------\nconst m = topic.match(/checkpoint\\/(\\d+)/);\nif (!m) return null;\nconst sensor = parseInt(m[1], 10);\nconst ok = /^(DETECTADO|PASSOU)$/i.test(txt);      // \"NAO DETECTADO\" não passa aqui\nif (!ok) return null;\n\nconst now = Date.now();\nconst last = context.get('last') || {};\nif (now - (last[sensor] || 0) < INTERVALO) return null;\nlast[sensor] = now;\ncontext.set('last', last);\n\nconst nomes = { 1: 'LARGADA', 2: 'MEIO', 3: 'CHEGADA' };\nnode.status({ fill: 'red', shape: 'dot', text: (nomes[sensor] || 'CP' + sensor) + ' DETECTADO' });\nreturn { topic: 'passagem', payload: { sensor: sensor, code: null } };\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "wires": [
+   [
+    "pt_state"
+   ]
+  ]
+ },
+ {
+  "id": "pt_c2",
+  "type": "comment",
+  "z": "pt_tab_v7",
+  "x": 760,
+  "y": 40,
+  "name": "2) ESTADO DA PROVA (largada -> meio opcional -> chegada) + resultado p/ outro grupo",
+  "info": "",
+  "wires": []
+ },
+ {
+  "id": "pt_state",
+  "type": "function",
+  "z": "pt_tab_v7",
+  "x": 760,
+  "y": 160,
+  "name": "Estado da prova",
+  "func": "// =====================================================================\n//  ESTADO DA PROVA (prova de tempo, um carro por vez)\n// =====================================================================\n// ---------------- CONFIGURAÇÃO ----------------\nconst NSENS    = 3;     // checkpoints: 1 = largada, 2 = meio, 3 = chegada\nconst MIN_LAP  = 1;     // s: chegada antes disso é ignorada (leitura errada)\nconst MAX_LAP  = 120;   // s: tempo maior que isso não vale\nconst CAM_BY_SENSOR = { 1: 1, 2: 2, 3: 3 };   // qual câmera cada sensor chama\n// ----------------------------------------------\n\nconst cars = flow.get('CARS') || [];\nconst byCode = {};\ncars.forEach(function (c) { byCode[String(c.code)] = c; });\nconst sig = JSON.stringify(cars) + '|' + NSENS;\nconst now = Date.now();\nlet event = null;\n\nfunction fresh() {\n    return {\n        sig: sig, flag: 'green', cam: 1,\n        onTrack: cars.length ? String(cars[0].code) : null,\n        cur: null, tries: {}, laps: {}, last: {}, best: {},\n        bestSect: {}, ovSect: [], ref: null, unknown: null\n    };\n}\nlet S = flow.get('S');\nif (!S || S.sig !== sig) S = fresh();\n\nfunction sum(a) { let s = 0; a.forEach(function (x) { s += x.t; }); return s; }\n\nfunction sectColor(i, t, code) {\n    const ov = S.ovSect[i];\n    const pb = (S.bestSect[code] || [])[i];\n    if (ov === undefined || ov === null || t <= ov) return 'p';\n    if (pb === undefined || pb === null || t <= pb) return 'g';\n    return 'y';\n}\n\nfunction ranking() {\n    const list = cars.map(function (c, i) {\n        const k = String(c.code);\n        return {\n            code: k, name: c.name, tag: c.tag, color: c.color, idx: i,\n            laps: S.laps[k] || 0,\n            last: S.last[k] !== undefined ? S.last[k] : null,\n            best: S.best[k] !== undefined ? S.best[k] : null,\n            gap: null, pos: null\n        };\n    });\n    list.sort(function (a, b) {\n        const na = a.best === null ? 1 : 0, nb = b.best === null ? 1 : 0;\n        if (na !== nb) return na - nb;\n        if (a.best !== b.best) return (a.best || 0) - (b.best || 0);\n        return a.idx - b.idx;\n    });\n    const lead = list.length ? list[0].best : null;\n    list.forEach(function (r, i) {\n        if (r.best !== null) { r.pos = i + 1; r.gap = r.best - lead; }\n    });\n    return list;\n}\nfunction posOf(list, code) {\n    for (let i = 0; i < list.length; i++) if (list[i].code === code) return list[i].pos;\n    return null;\n}\n\nfunction finishLap(c) {\n    const time = (now - c.t0) / 1000;\n    S.tries[c.code] = (S.tries[c.code] || 0) + 1;\n    if (time > MAX_LAP || !c.valid) {\n        event = { type: 'invalid', code: c.code, lap: S.tries[c.code], time: time,\n                  reason: time > MAX_LAP ? 'tempo acima do máximo' : 'checkpoints fora de ordem' };\n        return;\n    }\n    // o checkpoint do meio é opcional: sem ele, a volta vale, só não tem setores\n    const sect = c.sect.length === NSENS - 2 ? c.sect.slice() : [];\n    if (sect.length) {\n        const lastT = time - sum(sect);\n        sect.push({ t: lastT, c: sectColor(NSENS - 2, lastT, c.code) });\n    }\n    const prevPos = posOf(ranking(), c.code);\n    const ovBest = S.ref ? S.ref.time : null;\n    const pb = S.best[c.code];\n    const overall = ovBest === null || time < ovBest;\n    const personal = pb === undefined || time < pb;\n    const delta = ovBest === null ? null : time - ovBest;\n\n    S.laps[c.code] = (S.laps[c.code] || 0) + 1;\n    S.last[c.code] = time;\n    if (personal) S.best[c.code] = time;\n    const bs = S.bestSect[c.code] || (S.bestSect[c.code] = []);\n    sect.forEach(function (s, i) {\n        if (S.ovSect[i] === undefined || S.ovSect[i] === null || s.t < S.ovSect[i]) S.ovSect[i] = s.t;\n        if (bs[i] === undefined || bs[i] === null || s.t < bs[i]) bs[i] = s.t;\n    });\n    if (overall) {\n        let acc = 0;\n        S.ref = { code: c.code, time: time, splits: sect.map(function (s) { acc += s.t; return acc; }) };\n    }\n    event = { type: 'lap', code: c.code, lap: S.tries[c.code], time: time, sect: sect,\n              overall: overall, personal: personal, delta: delta,\n              pos: posOf(ranking(), c.code), prevPos: prevPos };\n}\n\nfunction passage(code, sensor) {\n    code = String(code || S.onTrack || '');\n    if (!byCode[code]) {\n        S.unknown = { code: code, at: now };\n        node.warn('Carro não cadastrado: ' + code);\n        return;\n    }\n    if (sensor < 1 || sensor > NSENS) {\n        node.warn('Sensor ' + sensor + ' ignorado: NSENS está em ' + NSENS);\n        return;\n    }\n    if (code !== S.onTrack) { S.onTrack = code; }\n    if (CAM_BY_SENSOR[sensor]) S.cam = CAM_BY_SENSOR[sensor];\n    const c = S.cur;\n\n    if (sensor === 1) {                                   // LARGADA\n        if (c && c.code === code && (now - c.t0) / 1000 < MIN_LAP) return;   // leitura repetida\n        S.cur = { code: code, lap: (S.tries[code] || 0) + 1, t0: now, sect: [], valid: true, delta: null };\n        return;\n    }\n    if (!c || c.code !== code) return;                    // ninguém largou\n    const elapsed = (now - c.t0) / 1000;\n    if (sensor === NSENS) {                               // CHEGADA\n        if (elapsed < MIN_LAP) return;\n        finishLap(c);\n        S.cur = null;\n        return;\n    }\n    const idx = sensor - 2;                               // MEIO\n    if (c.sect.length !== idx) { c.valid = false; return; }\n    const t = elapsed - sum(c.sect);\n    c.sect.push({ t: t, c: sectColor(idx, t, code) });\n    if (S.ref && S.ref.splits && S.ref.splits[idx] !== undefined) c.delta = elapsed - S.ref.splits[idx];\n}\n\n// ---------------- MENSAGENS ----------------\nconst topic = String(msg.topic || '');\nconst p = msg.payload;\nif (topic === 'reset') S = fresh();\nelse if (topic === 'flag') S.flag = String(p);\nelse if (topic === 'cam') { const n = parseInt(p, 10); if (n >= 1 && n <= 3) S.cam = n; }\nelse if (topic === 'clear') S.cur = null;\nelse if (topic === 'car') {\n    const k = String(p);\n    if (byCode[k]) { S.onTrack = k; if (S.cur && S.cur.code !== k) S.cur = null; }\n}\nelse if (topic === 'sync') { /* só reenvia o estado */ }\nelse {\n    const sensor = p && parseInt(p.sensor, 10);\n    if (!sensor) { node.warn('Mensagem ignorada: ' + JSON.stringify(p)); return null; }\n    passage(p.code, sensor);\n}\nflow.set('S', S);\n\nconst onCar = byCode[S.onTrack];\nnode.status({ fill: S.cur ? 'green' : 'grey', shape: 'dot',\n              text: (onCar ? onCar.tag : '-') + (S.cur ? ' na volta ' + S.cur.lap : ' aguardando') });\n\nconst out = {\n    now: now, flag: S.flag, cam: S.cam, nsens: NSENS, maxLap: MAX_LAP,\n    onTrack: S.onTrack,\n    cars: cars.map(function (c) { return { code: String(c.code), name: c.name, tag: c.tag, color: c.color }; }),\n    board: ranking(),\n    cur: S.cur,\n    best: S.ref ? { code: S.ref.code, time: S.ref.time } : null,\n    event: event,\n    unknown: S.unknown\n};\nconst m = { payload: out };\nif (topic === 'sync' && msg._session) m._session = msg._session;\n// resultado no mesmo formato do grupo da manhã (corrida/resultado)\nlet res = null;\nif (event && event.type === 'lap') {\n    const car = byCode[event.code];\n    res = { topic: 'corrida/resultado', payload: JSON.stringify({\n        grupo: car ? car.name : event.code, id: event.code,\n        tempo_segundos: Number(event.time.toFixed(3)), tempo_ms: Math.round(event.time * 1000) }) };\n}\nreturn [m, event ? { topic: 'corrida/evento', payload: JSON.stringify(event) } : null, res];\n",
+  "outputs": 3,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "wires": [
+   [
+    "pt_wsout"
+   ],
+   [
+    "pt_mqout"
+   ],
+   [
+    "pt_mqres"
+   ]
+  ]
+ },
+ {
+  "id": "pt_wsout",
+  "type": "websocket out",
+  "z": "pt_tab_v7",
+  "x": 1010,
+  "y": 140,
+  "name": "Tela F1",
+  "server": "pt_wsl_v7",
+  "client": "",
+  "wires": []
+ },
+ {
+  "id": "pt_mqout",
+  "type": "mqtt out",
+  "z": "pt_tab_v7",
+  "x": 1020,
+  "y": 190,
+  "name": "Eventos (corrida/evento)",
+  "topic": "",
+  "qos": "",
+  "retain": "",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "pt_broker_v7",
+  "wires": []
+ },
+ {
+  "id": "pt_mqres",
+  "type": "mqtt out",
+  "z": "pt_tab_v7",
+  "x": 1030,
+  "y": 240,
+  "name": "Resultado (corrida/resultado)",
+  "topic": "",
+  "qos": "1",
+  "retain": "true",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "pt_broker_v7",
+  "wires": []
+ },
+ {
+  "id": "pt_reg",
+  "type": "function",
+  "z": "pt_tab_v7",
+  "x": 760,
+  "y": 300,
+  "name": "Cadastro de carros",
+  "func": "return null;",
+  "outputs": 0,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "// =====================================================================\n//  CADASTRO DE CARROS  (code = ID do carro)\n//  Escolha o carro na pista na tela (tecla C) ou com as teclas N / P.\n// =====================================================================\nflow.set('CARS', [\n    { code: '1',  name: 'BMZ',   tag: 'BMZ', color: '#e10600' },\n    { code: '2',  name: 'VC',    tag: 'VC',  color: '#00a0de' },\n    { code: '3',  name: 'MC',    tag: 'MC',  color: '#ff8000' },\n    { code: '4',  name: 'AK',    tag: 'AK',  color: '#00d2be' },\n    { code: '5',  name: 'NEXUS', tag: 'NXS', color: '#1e41ff' },\n    { code: '6',  name: 'SLU',   tag: 'SLU', color: '#ffd700' },\n    { code: '7',  name: 'RPM',   tag: 'RPM', color: '#2b8a3e' },\n    { code: '8',  name: 'RST',   tag: 'RST', color: '#ff66c4' },\n    { code: '9',  name: 'GPS',   tag: 'GPS', color: '#9b59ff' },\n    { code: '10', name: 'IFPAR', tag: 'IFP', color: '#b6babd' },\n    { code: '11', name: 'TUNI',  tag: 'TUN', color: '#52e252' },\n    { code: '12', name: 'V32',   tag: 'V32', color: '#c92d4b' },\n    { code: '13', name: 'PPL',   tag: 'PPL', color: '#6cd3bf' }\n]);\n",
+  "finalize": "",
+  "libs": [],
+  "wires": []
+ },
+ {
+  "id": "pt_c3",
+  "type": "comment",
+  "z": "pt_tab_v7",
+  "x": 200,
+  "y": 360,
+  "name": "3) COMANDOS (tela e MQTT corrida/cmd/...)",
+  "info": "",
+  "wires": []
+ },
+ {
+  "id": "pt_mq3",
+  "type": "mqtt in",
+  "z": "pt_tab_v7",
+  "x": 160,
+  "y": 420,
+  "name": "Comandos corrida/cmd/#",
+  "topic": "corrida/cmd/#",
+  "qos": "0",
+  "datatype": "utf8",
+  "broker": "pt_broker_v7",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0,
+  "wires": [
+   [
+    "pt_router"
+   ]
+  ]
+ },
+ {
+  "id": "pt_wsin",
+  "type": "websocket in",
+  "z": "pt_tab_v7",
+  "x": 160,
+  "y": 470,
+  "name": "Tela F1 (entrada)",
+  "server": "pt_wsl_v7",
+  "client": "",
+  "wires": [
+   [
+    "pt_router"
+   ]
+  ]
+ },
+ {
+  "id": "pt_router",
+  "type": "function",
+  "z": "pt_tab_v7",
+  "x": 470,
+  "y": 445,
+  "name": "Recebe comandos",
+  "func": "// Recebe comandos da tela (WebSocket) e do MQTT (corrida/cmd/<comando>)\nconst OK = ['reset', 'flag', 'cam', 'clear', 'car'];\nlet t = String(msg.topic || '');\n\nif (t.indexOf('corrida/cmd/') === 0) {           // veio do MQTT\n    const cmd = t.slice(12);\n    if (OK.indexOf(cmd) < 0) return null;\n    let v = msg.payload;\n    if (Buffer.isBuffer(v)) v = v.toString();\n    return { topic: cmd, payload: v };\n}\n\nlet d = msg.payload;                              // veio da tela\nif (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return null; } }\nif (!d || typeof d !== 'object') return null;\nif (d.type === 'hello') return { topic: 'sync', _session: msg._session };\nif (d.type === 'cmd' && OK.indexOf(d.cmd) >= 0) return { topic: d.cmd, payload: d.value };\nreturn null;\n",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": [],
+  "wires": [
+   [
+    "pt_state"
+   ]
+  ]
+ },
+ {
+  "id": "pt_c4",
+  "type": "comment",
+  "z": "pt_tab_v7",
+  "x": 200,
+  "y": 540,
+  "name": "4) PÁGINA /f1 (IPs das câmeras no bloco CAMS)",
+  "info": "",
+  "wires": []
+ },
+ {
+  "id": "pt_http",
+  "type": "http in",
+  "z": "pt_tab_v7",
+  "x": 140,
+  "y": 600,
+  "name": "",
+  "url": "/f1",
+  "method": "get",
+  "upload": false,
+  "swaggerDoc": "",
+  "wires": [
+   [
+    "pt_tpl"
+   ]
+  ]
+ },
+ {
+  "id": "pt_tpl",
+  "type": "template",
+  "z": "pt_tab_v7",
+  "x": 380,
+  "y": 600,
+  "name": "Página F1 (HTML)",
+  "field": "payload",
+  "fieldType": "msg",
+  "format": "html",
+  "syntax": "plain",
+  "template": "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Prova de tempo</title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,700;1,900&display=swap\" rel=\"stylesheet\">\n<style>\n/* Os IPs das câmeras ficam no bloco \"CAMS\", no começo do <script> lá embaixo. */\n:root{\n  --red:#e10600; --purple:#a855f7; --green:#22c55e; --yellow:#facc15;\n  --panel:rgba(14,14,22,.86); --panel2:rgba(28,28,40,.92); --line:rgba(255,255,255,.10);\n  --txt:#fff; --dim:#9aa0ad;\n}\n*{box-sizing:border-box;margin:0;padding:0}\nhtml,body{width:100%;height:100%;background:#000;overflow:hidden;color:var(--txt);\n  font-family:'Titillium Web','Arial Narrow',Arial,sans-serif}\n#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:#06060a;overflow:hidden}\n\n/* câmeras */\n.cw{position:absolute;inset:0;opacity:0;transition:opacity .35s}\n.cw.on{opacity:1}\n.cw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}\n.cw .nosig{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  gap:10px;color:#555b66;font-weight:700;letter-spacing:6px;font-size:28px;background:\n  repeating-linear-gradient(135deg,#0b0b11 0 40px,#0e0e15 40px 80px)}\n.cw .nosig small{font-size:18px;letter-spacing:2px;color:#444a55}\n.cw.ok .nosig{display:none}\n.vig{position:absolute;inset:0;pointer-events:none;\n  background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.6) 100%)}\n\n/* topo */\n.brand{position:absolute;left:48px;top:40px;display:flex;align-items:stretch;gap:14px}\n.brand .bar{width:8px;background:var(--red);transform:skewX(-12deg)}\n.brand b{display:block;font-size:40px;font-weight:900;font-style:italic;line-height:1;letter-spacing:1px}\n.brand span{display:block;font-size:17px;font-weight:600;letter-spacing:7px;color:#d8d8de;margin-top:6px}\n\n.bestlap{position:absolute;right:48px;top:40px;display:flex;height:72px;background:var(--panel);min-width:430px;\n  border-radius:4px;overflow:hidden}\n.bestlap .ic{width:72px;background:var(--purple);display:flex;align-items:center;justify-content:center}\n.bestlap .ic svg{width:34px;height:34px}\n.bestlap .bd{flex:1;padding:8px 20px;display:flex;flex-direction:column;justify-content:center}\n.bestlap .lb{font-size:14px;font-weight:700;letter-spacing:4px;color:#d9c2ff}\n.bestlap .who{font-size:24px;font-weight:700}\n.bestlap .tm{padding:0 22px;display:flex;align-items:center;font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}\n\n/* torre */\n.tower{position:absolute;left:48px;top:150px;width:420px;background:var(--panel);border-radius:4px;overflow:hidden;\n  backdrop-filter:blur(6px)}\n.tower .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;\n  font-size:14px;font-weight:700;letter-spacing:4px;color:#cfd2da;border-bottom:3px solid var(--red)}\n.row{display:flex;align-items:center;height:42px;border-bottom:1px solid var(--line);font-weight:700;font-size:21px;\n  transition:background .4s}\n.row .ps{width:46px;height:100%;display:flex;align-items:center;justify-content:center;background:#fff;color:#000;\n  font-size:20px;font-weight:900}\n.row .cl{width:6px;height:26px;margin:0 12px 0 10px;border-radius:2px}\n.row .tg{width:62px;letter-spacing:1px}\n.row .nm{flex:1;font-weight:600;font-size:17px;color:#c8cbd3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.row .tm{width:120px;text-align:right;padding-right:16px;font-variant-numeric:tabular-nums}\n.row.none .ps{background:rgba(255,255,255,.08);color:#777}\n.row.none .tm{color:#6b7080;font-size:15px;letter-spacing:2px}\n.row.cur{background:rgba(225,6,0,.22)}\n.row.cur .nm{color:#fff}\n.row.up{background:rgba(34,197,94,.35)} .row.dn{background:rgba(225,6,0,.45)}\n.row.best .tm{color:var(--purple)}\n.empty{padding:18px 16px;color:#9aa0ad;font-size:18px;font-weight:600;letter-spacing:1px}\n\n/* parte de baixo: carro na pista */\n.lower{position:absolute;left:48px;bottom:48px;display:flex;align-items:stretch;gap:0;height:132px}\n.lower .car{display:flex;align-items:center;background:var(--panel);padding-right:30px;border-radius:4px 0 0 4px}\n.lower .tag{width:112px;height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;\n  font-style:italic;background:#333;border-radius:4px 0 0 4px}\n.lower .info{padding:0 26px}\n.lower .info b{display:block;font-size:42px;font-weight:900;font-style:italic;line-height:1.05}\n.lower .info span{display:block;font-size:17px;font-weight:600;letter-spacing:4px;color:#c9ccd4;margin-top:6px}\n.lower .clock{background:var(--panel2);min-width:300px;padding:14px 28px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}\n.lower .clock small,.lower .box small{font-size:14px;font-weight:700;letter-spacing:4px;color:#aeb3bf}\n.lower .clock .t{font-size:60px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}\n.lower .box{background:var(--panel);min-width:190px;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;\n  align-items:flex-end;border-left:1px solid var(--line)}\n.lower .box:last-child{border-radius:0 4px 4px 0}\n.lower .box .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}\n.v.p{color:var(--purple)} .v.g{color:var(--green)} .v.y{color:var(--yellow)} .v.r{color:#ff4d4d}\n.sects{display:flex;gap:6px;margin-top:10px}\n.sects div{width:120px}\n.sects i{display:block;height:7px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:4px}\n.sects i.p{background:var(--purple)} .sects i.g{background:var(--green)} .sects i.y{background:var(--yellow)}\n.sects small{font-size:13px;font-weight:700;letter-spacing:2px;color:#aeb3bf}\n.lower .info .sects b{display:inline;float:right;font-size:14px;font-style:normal;font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums}\n.lower .info .sects small{line-height:1.5}\n\n/* cartão de volta */\n.lapcard{position:absolute;right:48px;top:140px;width:520px;background:var(--panel);border-radius:4px;overflow:hidden;\n  transform:translateX(620px);transition:transform .5s cubic-bezier(.2,.8,.2,1)}\n.lapcard.show{transform:none}\n.lapcard .top{padding:10px 20px;font-size:16px;font-weight:900;letter-spacing:5px;background:#555}\n.lapcard.p .top{background:var(--purple)} .lapcard.g .top{background:var(--green);color:#03250f}\n.lapcard.y .top{background:var(--yellow);color:#2a2100} .lapcard.x .top{background:#6b7080}\n.lapcard .mid{display:flex;align-items:center;padding:16px 20px;gap:16px}\n.lapcard .mid .cl{width:8px;height:56px;border-radius:2px}\n.lapcard .mid .who{flex:1}\n.lapcard .mid .who b{display:block;font-size:30px;font-weight:900;font-style:italic;line-height:1}\n.lapcard .mid .who span{font-size:16px;color:#b8bcc6;font-weight:600;letter-spacing:2px}\n.lapcard .mid .tm{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}\n.lapcard .bot{display:flex;justify-content:space-between;padding:10px 20px 14px;font-size:22px;font-weight:700;\n  border-top:1px solid var(--line)}\n.up-ar{color:var(--green)} .dn-ar{color:#ff4d4d}\n\n/* bandeira, alertas, câmera, status */\n.flag{position:absolute;left:50%;top:40px;transform:translateX(-50%);padding:12px 40px;font-size:28px;font-weight:900;\n  letter-spacing:6px;border-radius:4px;display:none}\n.flag.yellow{display:block;background:var(--yellow);color:#221a00}\n.flag.red{display:block;background:var(--red)}\n.flag.finish{display:block;color:#000;background:repeating-conic-gradient(#fff 0 25%,#ddd 0 50%) 0 0/24px 24px}\n.alert{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#b45309;padding:12px 28px;\n  font-size:22px;font-weight:700;letter-spacing:2px;border-radius:4px;display:none}\n.alert.show{display:block}\n.campill{position:absolute;right:48px;bottom:84px;background:var(--panel);padding:10px 20px;font-size:22px;font-weight:900;\n  letter-spacing:2px;border-radius:4px;display:flex;gap:12px;align-items:center}\n.campill span{font-weight:600;color:#c9ccd4;font-size:18px}\n.status{position:absolute;right:48px;bottom:46px;font-size:15px;font-weight:700;letter-spacing:3px;color:#ff4d4d}\n.status.on{color:var(--green)}\n\n/* painel de controle (tecla C) */\n#panel{position:fixed;right:16px;top:16px;width:340px;background:#15151f;border:1px solid #333;border-radius:8px;\n  padding:16px;font-family:Arial,sans-serif;font-size:14px;z-index:9;display:none;color:#eee}\n#panel.show{display:block}\n#panel h3{font-size:15px;margin-bottom:10px}\n#panel label{display:block;margin:12px 0 6px;color:#aaa;font-size:12px;text-transform:uppercase;letter-spacing:1px}\n#panel select{width:100%;padding:8px;background:#222;color:#fff;border:1px solid #444;border-radius:4px;font-size:15px}\n#panel .bt{display:flex;flex-wrap:wrap;gap:6px}\n#panel button{flex:1;padding:8px 6px;background:#2a2a38;color:#fff;border:1px solid #444;border-radius:4px;cursor:pointer;font-size:13px}\n#panel button:hover{background:#3a3a4c}\n#panel .help{margin-top:12px;color:#888;font-size:12px;line-height:1.5}\n</style>\n</head>\n<body>\n<div id=\"stage\">\n  <div id=\"cams\"></div>\n  <div class=\"vig\"></div>\n\n  <div class=\"brand\"><div class=\"bar\"></div><div><b>PROJETO RACE</b><span>PROVA DE TEMPO</span></div></div>\n\n  <div class=\"bestlap\">\n    <div class=\"ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"><circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2M9 2h6\"/></svg></div>\n    <div class=\"bd\"><div class=\"lb\">MELHOR VOLTA</div><div class=\"who\" id=\"bestWho\">—</div></div>\n    <div class=\"tm\" id=\"bestTm\">—</div>\n  </div>\n\n  <div class=\"flag\" id=\"flag\"></div>\n  <div class=\"alert\" id=\"alert\"></div>\n\n  <div class=\"tower\">\n    <div class=\"hd\"><span>CLASSIFICAÇÃO</span><span>TEMPO</span></div>\n    <div id=\"rows\"><div class=\"empty\">Conectando ao Node-RED…</div></div>\n  </div>\n\n  <div class=\"lapcard\" id=\"lapcard\">\n    <div class=\"top\" id=\"lcTop\">VOLTA</div>\n    <div class=\"mid\"><div class=\"cl\" id=\"lcCl\"></div><div class=\"who\"><b id=\"lcTag\"></b><span id=\"lcName\"></span></div><div class=\"tm\" id=\"lcTm\"></div></div>\n    <div class=\"bot\"><span id=\"lcDelta\"></span><span id=\"lcPos\"></span></div>\n  </div>\n\n  <div class=\"lower\">\n    <div class=\"car\"><div class=\"tag\" id=\"curTag\">--</div>\n      <div class=\"info\"><b id=\"curName\">AGUARDANDO CARRO</b><span id=\"curSub\">PASSE PELA LARGADA PARA INICIAR</span>\n        <div class=\"sects\" id=\"sects\"></div></div></div>\n    <div class=\"clock\"><small>TEMPO</small><div class=\"t\" id=\"clock\">—</div></div>\n    <div class=\"box\"><small>ÚLTIMA</small><div class=\"v\" id=\"last\">—</div></div>\n    <div class=\"box\"><small>MELHOR</small><div class=\"v\" id=\"pb\">—</div></div>\n    <div class=\"box\"><small>DELTA</small><div class=\"v\" id=\"delta\">—</div></div>\n  </div>\n\n  <div class=\"campill\"><svg width=\"26\" height=\"18\" viewBox=\"0 0 26 18\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"><rect x=\"1\" y=\"1\" width=\"17\" height=\"16\" rx=\"2\"/><path d=\"M18 7l7-4v12l-7-4\"/></svg>\n    <b id=\"camNo\">CAM 1</b><span id=\"camName\"></span></div>\n  <div class=\"status\" id=\"status\">● OFFLINE</div>\n</div>\n\n<div id=\"panel\">\n  <h3>Painel de controle</h3>\n  <label>Carro na pista</label>\n  <select id=\"selCar\"></select>\n  <div class=\"bt\" style=\"margin-top:6px\"><button onclick=\"stepCar(-1)\">◀ anterior (P)</button><button onclick=\"stepCar(1)\">próximo (N) ▶</button></div>\n  <label>Câmera</label>\n  <div class=\"bt\"><button onclick=\"setCamCmd(1)\">1</button><button onclick=\"setCamCmd(2)\">2</button><button onclick=\"setCamCmd(3)\">3</button></div>\n  <label>Bandeira</label>\n  <div class=\"bt\"><button onclick=\"cmd('flag','green')\">Verde</button><button onclick=\"cmd('flag','yellow')\">Amarela</button>\n    <button onclick=\"cmd('flag','red')\">Vermelha</button><button onclick=\"cmd('flag','finish')\">Chegada</button></div>\n  <label>Sessão</label>\n  <div class=\"bt\"><button onclick=\"cmd('clear')\">Cancelar volta atual</button><button id=\"btReset\" onclick=\"askReset()\">Zerar tudo</button></div>\n  <div class=\"help\">Teclas: C painel · F tela cheia · 1 2 3 câmera · N / P troca o carro na pista</div>\n</div>\n\n<script>\n/* ======================= CÂMERAS ======================= */\nvar CAMS = [\n  { url: 'http://192.168.0.105:8080/video', name: 'RETA PRINCIPAL' },\n  { url: 'http://192.168.0.106:8080/video', name: 'CURVA 1' },\n  { url: 'http://192.168.0.107:8080/video', name: 'CURVA 2' }\n];\n/* ======================================================= */\n\nvar qs = new URLSearchParams(location.search);\nCAMS.forEach(function (c, i) { var u = qs.get('cam' + (i + 1)); if (u) c.url = u; });\n\nvar $ = function (id) { return document.getElementById(id); };\nvar state = null, off = 0, activeCam = 1, lastEventKey = null, prevPos = {}, lcTimer = null;\n\n/* ---------- escala 1920x1080 ---------- */\nfunction fit() {\n  var s = Math.min(innerWidth / 1920, innerHeight / 1080);\n  $('stage').style.transform = 'scale(' + s + ') translate(-50%,-50%)';\n}\naddEventListener('resize', fit); fit();\n\n/* ---------- câmeras ---------- */\nCAMS.forEach(function (c, i) {\n  var w = document.createElement('div'); w.className = 'cw'; w.id = 'cw' + (i + 1);\n  w.innerHTML = '<div class=\"nosig\">SEM SINAL · CAM ' + (i + 1) + '<small>' + c.url + '</small></div>';\n  var img = document.createElement('img'); img.alt = '';\n  img.onerror = function () { w.classList.remove('ok'); setTimeout(function () { img.src = c.url + (c.url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); }, 3000); };\n  w.insertBefore(img, w.firstChild);\n  img.src = c.url;\n  $('cams').appendChild(w);\n  setInterval(function () { if (img.naturalWidth > 0) w.classList.add('ok'); }, 700);\n});\nfunction showCam(n) {\n  activeCam = n;\n  for (var i = 1; i <= CAMS.length; i++) $('cw' + i).classList.toggle('on', i === n);\n  $('camNo').textContent = 'CAM ' + n;\n  $('camName').textContent = CAMS[n - 1] ? CAMS[n - 1].name : '';\n}\nshowCam(1);   // a câmera 1 aparece já ao abrir, mesmo sem Node-RED\n\n/* ---------- formatos ---------- */\nfunction fmt(t) {\n  if (t === null || t === undefined || !isFinite(t)) return '—';\n  if (t >= 60) { var m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(3); }\n  return t.toFixed(3);\n}\nfunction fd(d) { if (d === null || d === undefined) return '—'; return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toFixed(3); }\nfunction carOf(code) { if (!state) return null; for (var i = 0; i < state.cars.length; i++) if (state.cars[i].code === code) return state.cars[i]; return null; }\nfunction esc(s) { return String(s == null ? '' : s).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]; }); }\n\n/* ---------- WebSocket ---------- */\nvar ws = null;\nfunction connect() {\n  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/race');\n  ws.onopen = function () { $('status').textContent = '● ONLINE'; $('status').className = 'status on'; ws.send(JSON.stringify({ type: 'hello' })); };\n  ws.onclose = function () { $('status').textContent = '● OFFLINE'; $('status').className = 'status'; setTimeout(connect, 2000); };\n  ws.onmessage = function (e) { try { render(JSON.parse(e.data)); } catch (err) { console.error(err); } };\n}\nconnect();\nfunction cmd(c, v) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'cmd', cmd: c, value: v })); }\nfunction setCamCmd(n) { showCam(n); cmd('cam', n); }\nfunction stepCar(d) {\n  if (!state || !state.cars.length) return;\n  var i = 0; state.cars.forEach(function (c, k) { if (c.code === state.onTrack) i = k; });\n  i = (i + d + state.cars.length) % state.cars.length;\n  cmd('car', state.cars[i].code);\n}\nvar resetArm = 0;\nfunction askReset() {\n  if (Date.now() - resetArm < 3000) { cmd('reset'); $('btReset').textContent = 'Zerar tudo'; resetArm = 0; return; }\n  resetArm = Date.now(); $('btReset').textContent = 'Clique de novo p/ zerar';\n  setTimeout(function () { $('btReset').textContent = 'Zerar tudo'; }, 3000);\n}\n$('selCar').onchange = function () { cmd('car', this.value); };\n\n/* ---------- desenho ---------- */\nfunction render(d) {\n  state = d; off = d.now - Date.now();\n  if (d.cam && d.cam !== activeCam) showCam(d.cam);\n\n  // seletor de carro\n  var sel = $('selCar'), opts = d.cars.map(function (c) { return '<option value=\"' + esc(c.code) + '\">' + esc(c.tag + ' · ' + c.name + ' (' + c.code + ')') + '</option>'; }).join('');\n  if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }\n  if (d.onTrack) sel.value = d.onTrack;\n\n  // torre\n  if (!d.cars.length) $('rows').innerHTML = '<div class=\"empty\">Nenhum carro no nó \"Cadastro de carros\"</div>';\n  else {\n    var newPos = {};\n    $('rows').innerHTML = d.board.map(function (r, i) {\n      newPos[r.code] = r.pos;\n      var cls = 'row' + (r.best === null ? ' none' : '') + (r.code === d.onTrack ? ' cur' : '') + (i === 0 && r.best !== null ? ' best' : '');\n      var pp = prevPos[r.code];\n      if (r.pos && pp && r.pos < pp) cls += ' up'; else if (r.pos && pp && r.pos > pp) cls += ' dn';\n      var tm = r.best === null ? 'SEM TEMPO' : (r.pos === 1 ? fmt(r.best) : '+' + r.gap.toFixed(3));\n      return '<div class=\"' + cls + '\"><div class=\"ps\">' + (r.pos || '–') + '</div><div class=\"cl\" style=\"background:' + esc(r.color) + '\"></div>' +\n        '<div class=\"tg\">' + esc(r.tag) + '</div><div class=\"nm\">' + esc(r.name) + '</div><div class=\"tm\">' + tm + '</div></div>';\n    }).join('');\n    if (d.event && d.event.type === 'lap') setTimeout(function () { document.querySelectorAll('.row.up,.row.dn').forEach(function (e) { e.classList.remove('up', 'dn'); }); }, 2500);\n    prevPos = newPos;\n  }\n\n  // melhor volta\n  var bc = d.best ? carOf(d.best.code) : null;\n  $('bestWho').textContent = bc ? bc.tag + ' · ' + bc.name : '—';\n  $('bestTm').textContent = d.best ? fmt(d.best.time) : '—';\n\n  // carro na pista\n  var oc = carOf(d.onTrack), row = null;\n  d.board.forEach(function (r) { if (r.code === d.onTrack) row = r; });\n  $('curTag').textContent = oc ? oc.tag : '--';\n  $('curTag').style.background = oc ? oc.color : '#333';\n  $('curName').textContent = oc ? oc.name : 'AGUARDANDO CARRO';\n  $('curSub').textContent = d.cur ? 'VOLTA ' + d.cur.lap + ' · NA PISTA' : (oc ? 'PRÓXIMO · PASSE PELA LARGADA' : 'CADASTRE OS CARROS NO NODE-RED');\n  $('last').textContent = row ? fmt(row.last) : '—';\n  $('pb').textContent = row ? fmt(row.best) : '—';\n  var dl = $('delta');\n  if (d.cur && d.cur.delta !== null && d.cur.delta !== undefined) { dl.textContent = fd(d.cur.delta); dl.className = 'v ' + (d.cur.delta <= 0 ? 'g' : 'r'); }\n  else if (d.event && d.event.type === 'lap' && d.event.delta !== null) { dl.textContent = fd(d.event.delta); dl.className = 'v ' + (d.event.delta <= 0 ? 'g' : 'r'); }\n  else if (!d.cur) { dl.textContent = '—'; dl.className = 'v'; }\n\n  // setores (só se houver mais de 1 sensor)\n  var sh = '';\n  if (d.nsens > 1) for (var i = 0; i < d.nsens - 1; i++) {\n    var s = d.cur && d.cur.sect[i];\n    sh += '<div><small>S' + (i + 1) + '</small><b>' + (s ? s.t.toFixed(3) : '') + '</b><i class=\"' + (s ? s.c : '') + '\"></i></div>';\n  }\n  $('sects').innerHTML = sh;\n\n  // bandeira\n  var f = $('flag'); f.className = 'flag ' + (d.flag || '');\n  f.textContent = { yellow: 'BANDEIRA AMARELA', red: 'BANDEIRA VERMELHA', finish: 'FIM DA SESSÃO' }[d.flag] || '';\n\n  // código desconhecido\n  var a = $('alert');\n  if (d.unknown && d.now - d.unknown.at < 8000) { a.textContent = 'CÓDIGO NÃO CADASTRADO: ' + d.unknown.code; a.classList.add('show'); setTimeout(function () { a.classList.remove('show'); }, 8000 - (d.now - d.unknown.at)); }\n\n  // cartão de volta\n  if (d.event) {\n    var k = d.event.code + '#' + d.event.lap + '#' + d.event.time;\n    if (k !== lastEventKey) { lastEventKey = k; lapCard(d.event); }\n  }\n}\n\nfunction lapCard(e) {\n  var c = carOf(e.code) || { tag: e.code, name: '', color: '#888' }, lc = $('lapcard');\n  if (e.type === 'invalid') {\n    lc.className = 'lapcard x'; $('lcTop').textContent = 'VOLTA ' + e.lap + ' · INVÁLIDA';\n    $('lcTm').textContent = fmt(e.time); $('lcDelta').textContent = e.reason || ''; $('lcPos').textContent = '';\n  } else {\n    var k = e.overall ? 'p' : e.personal ? 'g' : 'y';\n    lc.className = 'lapcard ' + k;\n    $('lcTop').textContent = 'VOLTA ' + e.lap + (e.overall ? ' · MELHOR VOLTA' : e.personal ? ' · MELHOR PESSOAL' : '');\n    $('lcTm').textContent = fmt(e.time);\n    $('lcDelta').innerHTML = e.delta === null ? 'PRIMEIRA VOLTA' : fd(e.delta);\n    var ar = '';\n    if (e.prevPos && e.pos < e.prevPos) ar = ' <span class=\"up-ar\">▲' + (e.prevPos - e.pos) + '</span>';\n    else if (e.prevPos && e.pos > e.prevPos) ar = ' <span class=\"dn-ar\">▼' + (e.pos - e.prevPos) + '</span>';\n    $('lcPos').innerHTML = 'P' + e.pos + ar;\n  }\n  $('lcCl').style.background = c.color; $('lcTag').textContent = c.tag; $('lcName').textContent = c.name;\n  requestAnimationFrame(function () { lc.classList.add('show'); });\n  clearTimeout(lcTimer); lcTimer = setTimeout(function () { lc.classList.remove('show'); }, 7000);\n}\n\n/* ---------- cronômetro ao vivo ---------- */\n(function tick() {\n  var el = $('clock');\n  if (state && state.cur) {\n    var t = (Date.now() + off - state.cur.t0) / 1000;\n    el.textContent = t > state.maxLap ? '—' : fmt(t);\n  } else el.textContent = '—';\n  requestAnimationFrame(tick);\n})();\n\n/* ---------- teclas ---------- */\naddEventListener('keydown', function (e) {\n  if (e.target.tagName === 'SELECT') return;\n  var k = e.key.toLowerCase();\n  if (k === 'c') $('panel').classList.toggle('show');\n  else if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }\n  else if (k >= '1' && k <= '3') setCamCmd(parseInt(k, 10));\n  else if (k === 'n') stepCar(1);\n  else if (k === 'p') stepCar(-1);\n});\n</script>\n</body>\n</html>\n",
+  "output": "str",
+  "wires": [
+   [
+    "pt_resp"
+   ]
+  ]
+ },
+ {
+  "id": "pt_resp",
+  "type": "http response",
+  "z": "pt_tab_v7",
+  "x": 600,
+  "y": 600,
+  "name": "",
+  "statusCode": "",
+  "headers": {
+   "content-type": "text/html; charset=utf-8"
+  },
+  "wires": []
+ }
+]
