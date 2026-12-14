@@ -111,14 +111,16 @@ Só um carro corre por vez. O pitstop é opcional: sem ele, o tempo vale, só n�
 - [x] Publicação do resultado em MQTT (`corrida/resultado`) para os outros grupos
 - [x] Música de fundo e som de motor nas trocas de câmera
 
-### Em andamento
-- [ ] Montagem final da estrutura da pista e fixação dos suportes de celular e sensores
+### Até a entrega (18/12/2026)
+- [ ] Montagem final da estrutura da pista e fixação dos suportes de celular e sensores (até 16/12)
+- [ ] Ensaio geral da prova com a transmissão completa (17/12)
+- [ ] Entrega final (18/12)
 
 ---
 
 ## 5. Planejamento
 
-O cronograma da equipe está em [Planejamento semanal](Planejamento%20semanal), e o registro semanal de atividades em [Progresso.md](Progresso.md).
+O cronograma da equipe está em [Planejamento semanal](Planejamento%20semanal.md), e o registro semanal de atividades em [Progresso.md](Progresso.md).
 
 ---
 
