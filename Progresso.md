@@ -1,7 +1,7 @@
 Registro de Progresso — Projeto Integrador
 
 Equipe: Equipe Resenha_Sem_Tamanho
-integrantes: Arthur Matos, Any Raquel, José Kadson, Ana Júlia, Luís Philip, Cauã
+Integrantes: Arthur Matos, Any Raquel, José Kadson, Ana Júlia, Luiz Philipi, Cauã Mateus
 Turma: MECA3V
 Professor técnico: Felipe Lins
 
@@ -114,6 +114,126 @@ Principais alterações em relação ao planejamento original
 Alteração do escopo principal: transição do desenvolvimento do veículo para o projeto da pista e sistema de monitoramento/checkpoints via câmeras IP e Raspberry Pi 3.
 Justificativas
 Reorganização do foco da equipe para viabilizar o sistema de detecção e cronometragem oficial da pista.
+Semana 6 — 17/10/2026 a 23/10/2026
+Planejado
+Apresentar o dashboard ao professor.
+Concluído
+Explicação completa do sistema (fluxo do Node-RED e página HTML) preparada para a apresentação ao professor.
+Não concluído
+Integração com os sensores definitivos.
+Problemas ou impedimentos
+Node-RED inalcançável pela rede (endereço da Raspberry diferente do esperado).
+Decisões técnicas da semana
+Dashboard próprio em HTML no lugar do Dashboard padrão do Node-RED, para ter um visual de transmissão.
+Testes realizados
+Teste	Resultado
+Câmeras dos celulares no dashboard	Funcionando
+Próximas ações
+Preparar o fluxo para receber os sensores por MQTT.
+
+Semana 9 — 07/11/2026 a 13/11/2026
+Planejado
+Adaptar o sistema para prova de tempo (um carro por vez).
+Preparar a comunicação dos sensores por MQTT.
+Concluído
+Dashboard refeito no estilo das transmissões de F1 (classificação, melhor tempo, setores, delta).
+Fluxo do Node-RED com entrada MQTT para os sensores e cadastro dos carros por código.
+Broker MQTT (Mosquitto) configurado na Raspberry Pi.
+Sensor recebido: ESP32-C3 com sensor de distância VL53L0X e bateria.
+Não concluído
+Sensor conectado à mesma rede Wi-Fi da Raspberry.
+Problemas ou impedimentos
+Sensor configurado em outra rede Wi-Fi.
+Decisões técnicas da semana
+Comunicação dos sensores por MQTT (porta 1883), com um tópico por sensor.
+Testes realizados
+Teste	Resultado
+Fluxo completo com sensores simulados por MQTT	Funcionando
+Próximas ações
+Colocar sensor e Raspberry na mesma rede e testar a leitura real.
+
+Semana 10 — 14/11/2026 a 20/11/2026
+Planejado
+Testar o sensor real com a câmera no dashboard.
+Concluído
+Sensor publicando a distância no Node-RED (tópico distancia).
+Câmera do celular aparecendo no dashboard.
+Detecção da passagem pela queda da distância.
+Não concluído
+Identificação automática do carro (o sensor só mede distância).
+Problemas ou impedimentos
+A câmera não aparecia na tela; corrigido na página.
+O sensor manda só 1 leitura por segundo.
+Decisões técnicas da semana
+Carro na pista escolhido no painel da tela enquanto não há identificação automática.
+Testes realizados
+Teste	Resultado
+Câmera no dashboard	Funcionando após correção
+Sensor de distância	Detecção funcionando
+Próximas ações
+Cadastrar os carros reais e estabilizar a detecção.
+
+Semana 12 — 28/11/2026 a 04/12/2026
+Planejado
+Estabilizar a detecção do sensor e cadastrar os carros.
+Concluído
+Cadastro dos 13 carros (BMZ, VC, MC, AK, NEXUS, SLU, RPM, RST, GPS, IFPAR, TUNI, V32, PPL).
+Detecção com limite fixo de distância e destrave automático.
+Não concluído
+—
+Problemas ou impedimentos
+Sensor travava em "carro detectado" quando a leitura da pista vazia mudava.
+Decisões técnicas da semana
+Limite fixo de distância no lugar da calibração automática.
+Testes realizados
+Teste	Resultado
+Voltas com o sensor real	Funcionando
+Próximas ações
+Integrar os três checkpoints.
+
+Semana 13 — 05/12/2026 a 11/12/2026
+Planejado
+Integrar os três checkpoints e a lógica do outro grupo.
+Concluído
+Raspberry em nova rede (IP 192.168.0.102), com Mosquitto reinstalado.
+Três checkpoints por MQTT: largada (corrida/checkpoint/1), pitstop (/2) e chegada (/3).
+Tempo de pitstop: entrada e saída do box.
+Mesma lógica de DETECTADO / NAO DETECTADO usada pelo grupo da manhã.
+Identificação automática do carro pelo volante (car_id) e por corrida/grupo_atual.
+Resultado publicado em corrida/resultado para os outros grupos.
+Não concluído
+—
+Problemas ou impedimentos
+Fluxos parados por nós de dashboard antigos ausentes; removidos.
+Dashboard em branco por conflito de WebSocket com versões antigas; endereço trocado para /ws/prova.
+Decisões técnicas da semana
+Checkpoint 2 usado como pitstop; pitstop opcional.
+Testes realizados
+Teste	Resultado
+Largada com o sensor real	Funcionando
+Largada, pitstop e chegada com mensagens simuladas	Funcionando
+Leitura do car_id do volante	Funcionando
+Próximas ações
+Finalizar a transmissão e a documentação.
+
+Semana 14 — 12/12/2026 a 18/12/2026
+Planejado
+Finalizar a transmissão e entregar a documentação.
+Concluído
+Música de fundo e som de motor nas trocas de câmera (gerados com ElevenLabs).
+Repositório atualizado com o fluxo do Node-RED, código, versões, rede, testes e README.
+Não concluído
+Montagem final da estrutura da pista.
+Problemas ou impedimentos
+O navegador só toca som depois do primeiro clique na página.
+Decisões técnicas da semana
+Áudios guardados dentro do próprio fluxo do Node-RED, sem depender de arquivos externos.
+Testes realizados
+Teste	Resultado
+Som no navegador e no OBS	Funcionando
+Próximas ações
+Montagem final da pista e ensaio da transmissão completa.
+
 Modelo para semanas posteriores
 
 Copiar o bloco abaixo sempre que uma nova semana for iniciada.
